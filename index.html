@@ -152,7 +152,6 @@
 
     <!-- 히어로 & 내 선수 프로필 카드 영역 -->
     <section class="relative overflow-hidden border-b border-slate-800/80">
-        <!-- 피치 센터 서클 배경 SVG -->
         <div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-15">
             <svg class="w-[620px] h-[620px] text-[#00E676]" viewBox="0 0 200 200" fill="none">
                 <circle cx="100" cy="100" r="78" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
@@ -163,7 +162,6 @@
 
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 relative z-10">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <!-- 좌측 타이틀 및 포지션 컬러 안내 -->
                 <div class="space-y-3 max-w-2xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs font-medium text-slate-300">
                         <span class="w-2 h-2 rounded-full bg-[#00E676] live-dot"></span>
@@ -177,7 +175,6 @@
                         한 사람당 <strong>1개의 파티(주전 또는 벤치)</strong>만 참여할 수 있습니다. 정원이 다 찬 방도 <strong>벤치 대기</strong>로 줄을 서고, 빈 자리가 나면 시간 되는 대기자가 직접 클릭해 올라갈 수 있습니다.
                     </p>
 
-                    <!-- 포지션 컬러 범례 -->
                     <div class="pt-1 flex flex-wrap items-center gap-2 text-xs font-bold">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pos-fwBg text-[#FF3B5C] border border-[#FF3B5C]/40">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#FF3B5C]"></span> 공격수 (FW)
@@ -191,10 +188,7 @@
                     </div>
                 </div>
 
-                <!-- 우측: 내 선수카드 (프로필 등록/로그인 상태 카드) -->
-                <div id="myPlayerCardContainer" class="bg-pitch-900/95 border border-slate-700/90 rounded-2xl p-5 sm:p-6 lg:w-[390px] stadium-glow">
-                    <!-- JS로 동적 렌더링 -->
-                </div>
+                <div id="myPlayerCardContainer" class="bg-pitch-900/95 border border-slate-700/90 rounded-2xl p-5 sm:p-6 lg:w-[390px] stadium-glow"></div>
             </div>
         </div>
     </section>
@@ -202,7 +196,7 @@
     <!-- 메인 컨텐츠 영역 -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
 
-        <!-- 섹션 1: 실시간 파티방 대기열 (2인 / 3인 / 5인 파티 + 벤치 대기석) -->
+        <!-- 섹션 1: 실시간 파티방 대기열 -->
         <section id="partyRoomsSection" class="space-y-5">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
@@ -213,7 +207,6 @@
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">빈 주전 슬롯을 누르면 바로 합류하며, 마감된 방은 하단 <strong class="text-amber-300">벤치(대기석)</strong>에 등록할 수 있습니다.</p>
                 </div>
 
-                <!-- 필터 바: 파티 규모 & 포지션 -->
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="inline-flex p-1 rounded-xl bg-pitch-900 border border-slate-800" id="sizeFilterGroup">
                         <button data-size="ALL" onclick="setSizeFilter('ALL')" class="size-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white transition cursor-pointer">전체</button>
@@ -231,15 +224,12 @@
                 </div>
             </div>
 
-            <!-- 파티방 카드 그리드 -->
-            <div id="partyRoomsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                <!-- JS로 동적 렌더링 -->
-            </div>
+            <div id="partyRoomsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
         </section>
 
         <hr class="border-slate-800/80">
 
-        <!-- 섹션 2: 오픈톡 등록 선수 명단 (가입된 멤버 현황) -->
+        <!-- 섹션 2: 오픈톡 등록 선수 명단 -->
         <section id="membersSection" class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
@@ -252,9 +242,7 @@
                 </div>
             </div>
 
-            <div id="registeredMembersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3">
-                <!-- JS로 동적 렌더링 -->
-            </div>
+            <div id="registeredMembersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3"></div>
         </section>
 
     </main>
@@ -273,9 +261,7 @@
         </div>
     </footer>
 
-    <!-- ===================================================================== -->
-    <!-- 모달 1: 내 선수카드 등록 / 수정 (복수 포지션 / 올라운더 선택) -->
-    <!-- ===================================================================== -->
+    <!-- 모달 1: 내 선수카드 등록 / 수정 -->
     <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div class="bg-pitch-900 border border-slate-700 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div class="px-6 py-4 bg-pitch-800/90 border-b border-slate-700/80 flex items-center justify-between">
@@ -352,9 +338,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- 모달 2: 2인 · 3인 · 5인 파티 방 만들기 -->
-    <!-- ===================================================================== -->
+    <!-- 모달 2: 파티 방 만들기 -->
     <div id="createModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div class="bg-pitch-900 border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
             <div class="px-6 py-4 bg-pitch-800/80 border-b border-slate-700/80 flex items-center justify-between">
@@ -392,7 +376,6 @@
                     </div>
                 </div>
 
-                <!-- 자동 연동된 내 선수 정보 요약 배너 -->
                 <div class="p-3.5 rounded-xl bg-pitch-950 border border-slate-800 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-1.5">
@@ -406,20 +389,17 @@
                     </button>
                 </div>
 
-                <!-- 이번 파티에서 방장 본인이 뛸 포지션 -->
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-2">이번 매치 내 포지션 (방장 슬롯)</label>
                     <div id="hostMatchPosChoices" class="grid grid-cols-3 gap-2.5"></div>
                 </div>
 
-                <!-- 플레이 가능 시간 -->
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1.5">플레이 시간 <span class="text-[#FF3B5C]">*</span></label>
                     <input type="text" id="inputTime" required maxlength="25" placeholder="예: 지금 바로 ~ 밤 11시"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-pitch-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#00E676]">
                 </div>
 
-                <!-- 구하는 포지션 슬롯 설정 -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <label class="block text-xs font-bold text-slate-300">모집할 빈 자리 포지션 구성</label>
@@ -428,7 +408,6 @@
                     <div id="dynamicSlotSelectors" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
                 </div>
 
-                <!-- 파티 방 제목 -->
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1.5">파티 방 제목 / 한마디 <span class="text-[#FF3B5C]">*</span></label>
                     <input type="text" id="inputMemo" required maxlength="40" placeholder="예: 패스 위주로 즐겁게 호흡 맞추실 분들 구합니다!"
@@ -447,9 +426,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- 모달 3: 파티 빈 주전 슬롯 합류 (신규 참가 & 벤치 → 주전 수동 승격 공용) -->
-    <!-- ===================================================================== -->
+    <!-- 모달 3: 파티 주전 합류 -->
     <div id="joinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div class="bg-pitch-900 border border-slate-700 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div class="px-6 py-4 bg-pitch-800/80 border-b border-slate-700/80 flex items-center justify-between">
@@ -471,12 +448,10 @@
                     <p class="text-sm font-bold text-white" id="joinPartyTitle">방 제목</p>
                 </div>
 
-                <!-- 벤치 → 주전 이동 안내 (벤치 대기자가 클릭한 경우 표시) -->
                 <div id="benchPromotionNotice" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 font-medium leading-relaxed">
                     현재 이 방의 <strong>벤치 대기열</strong>에 등록되어 있습니다. 확인을 누르면 벤치에서 내려와 선택한 주전 슬롯으로 바로 올라갑니다!
                 </div>
 
-                <!-- 참가자 정보 (자동 연동) -->
                 <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 flex items-center justify-between gap-2">
                     <span class="text-xs text-slate-400 shrink-0">참가 선수</span>
                     <div class="flex flex-wrap items-center justify-end gap-1.5" id="joinPlayerDisplay"></div>
@@ -487,7 +462,6 @@
                     <div id="joinSlotChoices" class="grid grid-cols-1 gap-2"></div>
                 </div>
 
-                <!-- '포지션 무관' 슬롯 선택 시 플레이할 포지션 지정 -->
                 <div id="joinAnyRoleWrapper" class="hidden space-y-2 pt-1">
                     <label class="block text-xs font-bold text-slate-300">이번 매치에서 맡을 내 포지션</label>
                     <div id="joinAnyRoleChoices" class="grid grid-cols-3 gap-2"></div>
@@ -514,9 +488,6 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // =====================================================================
-        // 1. 포지션 컬러 메타데이터 (공격수=#FF3B5C, 미드필더=#00E676, 수비수=#2979FF)
-        // =====================================================================
         const POS_ORDER = ['FW', 'MF', 'DF'];
         const POS_CONFIG = {
             FW: {
@@ -595,77 +566,8 @@
             return badges;
         }
 
-        // =====================================================================
-        // 2. 초기 샘플 데이터 (주전 슬롯 + 벤치 대기열 포함)
-        // =====================================================================
-        const SEED_PARTIES = [
-            {
-                id: 'seed-party-1',
-                size: 3,
-                title: '지금 바로 3인 파티 빠르게 5판 돌리실 분!',
-                time: '지금 바로 ~ 오후 7시',
-                createdAt: Date.now() - 1000 * 60 * 3,
-                hostId: 'seed-member-1',
-                slots: [
-                    { pos: 'FW', nickname: '원더골제조기', memberId: 'seed-member-1' },
-                    { pos: 'MF', nickname: '패스마스터현', memberId: 'seed-member-2' },
-                    { pos: 'DF', nickname: null, memberId: null }
-                ],
-                bench: [
-                    { memberId: 'seed-member-7', nickname: '골결정력100', positions: ['FW', 'MF'], joinedAt: Date.now() - 1000 * 60 * 2 }
-                ]
-            },
-            {
-                id: 'seed-party-2',
-                size: 5,
-                title: '오늘 밤 5인 풀파티 호흡 맞추실 분들 모집합니다',
-                time: '오늘 밤 9시 ~ 12시',
-                createdAt: Date.now() - 1000 * 60 * 15,
-                hostId: 'seed-member-3',
-                slots: [
-                    { pos: 'FW', nickname: '스트라이커준', memberId: 'seed-member-3' },
-                    { pos: 'FW', nickname: '감아차기장인', memberId: 'seed-member-6' },
-                    { pos: 'MF', nickname: '중원지배자', memberId: 'seed-member-4' },
-                    { pos: 'DF', nickname: '통곡의벽민수', memberId: 'seed-member-5' },
-                    { pos: 'DF', nickname: '철벽수비훈', memberId: 'seed-member-8' }
-                ],
-                bench: [
-                    { memberId: 'seed-member-9', nickname: '빌드업요정', positions: ['MF', 'DF'], joinedAt: Date.now() - 1000 * 60 * 10 }
-                ]
-            },
-            {
-                id: 'seed-party-3',
-                size: 2,
-                title: '공격수+미드 2인 듀오 호흡 맞추실 미드필더 구함',
-                time: '평일 저녁 8시 이후',
-                createdAt: Date.now() - 1000 * 60 * 32,
-                hostId: 'seed-member-10',
-                slots: [
-                    { pos: 'FW', nickname: '프리스타일러', memberId: 'seed-member-10' },
-                    { pos: 'MF', nickname: null, memberId: null }
-                ],
-                bench: []
-            }
-        ];
-
-        const SEED_MEMBERS = [
-            { id: 'seed-member-1', nickname: '원더골제조기', positions: ['FW', 'MF'], time: '오후 6시~10시', updatedAt: Date.now() - 3600000 },
-            { id: 'seed-member-2', nickname: '패스마스터현', positions: ['MF'], time: '저녁 7시~11시', updatedAt: Date.now() - 3500000 },
-            { id: 'seed-member-3', nickname: '스트라이커준', positions: ['FW'], time: '밤 9시~12시', updatedAt: Date.now() - 3400000 },
-            { id: 'seed-member-4', nickname: '중원지배자', positions: ['FW', 'MF', 'DF'], time: '밤 9시~새벽 1시', updatedAt: Date.now() - 3300000 },
-            { id: 'seed-member-5', nickname: '통곡의벽민수', positions: ['DF'], time: '밤 8시~12시', updatedAt: Date.now() - 3200000 },
-            { id: 'seed-member-6', nickname: '감아차기장인', positions: ['FW', 'DF'], time: '평일 저녁 8시 이후', updatedAt: Date.now() - 3100000 },
-            { id: 'seed-member-7', nickname: '골결정력100', positions: ['FW', 'MF'], time: '저녁 7시~10시', updatedAt: Date.now() - 3000000 },
-            { id: 'seed-member-8', nickname: '철벽수비훈', positions: ['DF'], time: '밤 9시~12시', updatedAt: Date.now() - 2900000 },
-            { id: 'seed-member-9', nickname: '빌드업요정', positions: ['MF', 'DF'], time: '밤 8시~11시', updatedAt: Date.now() - 2800000 },
-            { id: 'seed-member-10', nickname: '프리스타일러', positions: ['FW', 'MF', 'DF'], time: '평일 저녁 8시 이후', updatedAt: Date.now() - 2700000 }
-        ];
-
-        // =====================================================================
-        // 3. 상태 변수 & 1인 1파티 헬퍼 함수
-        // =====================================================================
         const LOCAL_PROFILE_KEY = 'fsf2_my_player_profile_v4';
-        let myProfile = null; // { id, nickname, positions: ['FW', ...], time }
+        let myProfile = null;
         let parties = [];
         let members = [];
 
@@ -695,7 +597,6 @@
             return (entry.memberId && entry.memberId === profile.id) || (entry.nickname && entry.nickname === profile.nickname);
         }
 
-        // 현재 로그인한 선수가 속한 파티 및 역할(주전/벤치) 조회 (1인 1파티 핵심 검사)
         function getMyActiveMembership() {
             if (!myProfile) return null;
             for (const party of parties) {
@@ -715,7 +616,7 @@
 
         async function initApp() {
             loadLocalProfile();
-            renderMyProfileUI();
+            renderAll();
 
             if (firebaseConfig) {
                 try {
@@ -739,16 +640,14 @@
                         return;
                     }
                 } catch (err) {
-                    console.error('Firebase init fallback to local:', err);
+                    console.error('Firebase 연결 오류:', err);
+                    showToast('실시간 서버 연결에 실패했습니다. Firebase 설정(익명 로그인/DB 규칙)을 확인해 주세요.', 'info');
                 }
             }
 
             useFirestore = false;
-            parties = [...SEED_PARTIES];
-            members = [...SEED_MEMBERS];
-            if (myProfile && !members.some(m => m.id === myProfile.id)) {
-                members.unshift(myProfile);
-            }
+            parties = [];
+            members = myProfile ? [myProfile] : [];
             renderAll();
         }
 
@@ -758,48 +657,28 @@
             const partiesCol = collection(db, 'artifacts', appId, 'public', 'data', 'parties');
             const membersCol = collection(db, 'artifacts', appId, 'public', 'data', 'members');
 
-            let initialPartiesChecked = false;
-            let initialMembersChecked = false;
-
-            onSnapshot(partiesCol, async (snapshot) => {
-                if (snapshot.empty && !initialPartiesChecked) {
-                    initialPartiesChecked = true;
-                    for (const p of SEED_PARTIES) {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', p.id), p);
-                    }
-                    return;
-                }
-                initialPartiesChecked = true;
+            onSnapshot(partiesCol, (snapshot) => {
                 parties = snapshot.docs.map(d => ({
                     id: d.id,
                     bench: [],
                     ...d.data()
                 })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 renderAll();
-            }, (err) => console.error('Parties snapshot error:', err));
+            }, (err) => {
+                console.error('Parties snapshot error:', err);
+                showToast('파티 목록을 불러오지 못했습니다. Firestore 규칙을 확인해 주세요.', 'info');
+            });
 
-            onSnapshot(membersCol, async (snapshot) => {
-                if (snapshot.empty && !initialMembersChecked) {
-                    initialMembersChecked = true;
-                    for (const m of SEED_MEMBERS) {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', m.id), m);
-                    }
-                    if (myProfile) {
-                        await syncMyProfileToCloud(myProfile);
-                    }
-                    return;
-                }
-                initialMembersChecked = true;
+            onSnapshot(membersCol, (snapshot) => {
                 members = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
                     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
                 renderMembers();
                 lucide.createIcons();
-            }, (err) => console.error('Members snapshot error:', err));
+            }, (err) => {
+                console.error('Members snapshot error:', err);
+            });
         }
 
-        // =====================================================================
-        // 4. 내 선수카드 & 상단 1인 1파티 상태 배너 렌더링
-        // =====================================================================
         function loadLocalProfile() {
             try {
                 const raw = localStorage.getItem(LOCAL_PROFILE_KEY);
@@ -842,6 +721,7 @@
                 });
             } catch (e) {
                 console.error('Sync member error:', e);
+                showToast('선수 등록 저장에 실패했습니다. Firestore 규칙을 확인해 주세요.', 'info');
             }
         }
 
@@ -916,7 +796,7 @@
                         <div>
                             <h2 class="text-lg font-extrabold text-white">내 선수카드를 먼저 등록하세요!</h2>
                             <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                                닉네임과 가능한 포지션(1~3개 복수 선택)을 등록하면 파티 개설, 주전 합류, 벤치 대기를 바로 이용할 수 있습니다.
+                                닉네임과 가능한 포지션(1~3개 복수 선택)을 등록하면 파티 개설, 주전 합류, 벤치 대기를 바로 이용할 수 있습니다. (이미 등록했다면 아래 명단에서 본인 닉네임을 클릭하세요)
                             </p>
                         </div>
                         <button onclick="openProfileModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#00E676] to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-[#00E676]/20">
@@ -978,9 +858,6 @@
             lucide.createIcons();
         }
 
-        // =====================================================================
-        // 5. 전체 렌더링 함수 (파티방 + 벤치 대기석 / 등록 멤버 명단)
-        // =====================================================================
         function renderAll() {
             renderActivePartyBanner();
             renderMyProfileUI();
@@ -1010,9 +887,9 @@
                 grid.innerHTML = `
                     <div class="col-span-full py-12 px-4 rounded-2xl bg-pitch-900/70 border border-slate-800 text-center space-y-3">
                         <div class="w-12 h-12 rounded-full bg-slate-800 mx-auto flex items-center justify-center text-slate-400">
-                            <i data-lucide="search-x" class="w-6 h-6"></i>
+                            <i data-lucide="users" class="w-6 h-6"></i>
                         </div>
-                        <p class="text-sm font-bold text-slate-300">조건에 맞는 파티방이 없습니다.</p>
+                        <p class="text-sm font-bold text-slate-300">현재 개설된 파티방이 없습니다.</p>
                         <p class="text-xs text-slate-500">직접 새 파티방을 만들어 오픈톡 멤버들을 모집해 보세요!</p>
                         <button onclick="openCreateModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00E676] hover:brightness-110 text-slate-950 font-bold text-xs transition cursor-pointer">
                             <i data-lucide="plus" class="w-4 h-4"></i> 새 파티방 만들기
@@ -1040,7 +917,6 @@
                         ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
                         : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
 
-                // 주전 슬롯 렌더링
                 const slotsHtml = slots.map((slot, idx) => {
                     const effectivePos = slot.assignedPos || slot.pos;
                     const cfg = POS_CONFIG[effectivePos] || POS_CONFIG.ANY;
@@ -1093,7 +969,6 @@
                     }
                 }).join('');
 
-                // 주전 자리가 비었고 벤치 대기자가 있을 때 수동 합류 안내 배너
                 const hasEmptyAndBench = !isFull && benchList.length > 0;
                 const manualPromoteHintHtml = hasEmptyAndBench
                     ? `
@@ -1104,7 +979,6 @@
                     `
                     : '';
 
-                // 벤치(대기석) 영역 렌더링
                 const benchItemsHtml = benchList.length === 0
                     ? `<p class="text-[11px] text-slate-500 py-1">현재 벤치 대기 인원이 없습니다.</p>`
                     : `<div class="space-y-1.5">
@@ -1136,7 +1010,6 @@
                         ? `<button type="button" onclick="joinBench('${party.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[11px] font-extrabold transition cursor-pointer">+ 벤치 대기</button>`
                         : '';
 
-                // 카드 최하단 버튼
                 let footerActionHtml = '';
                 if (isHost) {
                     footerActionHtml = `
@@ -1198,14 +1071,12 @@
                                 </div>
                             </div>
 
-                            <!-- 주전 슬롯 목록 -->
                             <div class="space-y-1.5 pt-1">
                                 ${slotsHtml}
                             </div>
 
                             ${manualPromoteHintHtml}
 
-                            <!-- 벤치 (대기석) 섹션 -->
                             <div class="pt-2.5 mt-2 border-t border-slate-800/80 space-y-2">
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center gap-1.5">
@@ -1235,7 +1106,7 @@
             countBadge.textContent = `${members.length}명`;
 
             if (members.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-4">아직 등록된 선수가 없습니다.</div>`;
+                grid.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-4">아직 등록된 선수가 없습니다. 상단에서 첫 선수카드를 등록해 보세요!</div>`;
                 return;
             }
 
@@ -1261,9 +1132,6 @@
             }).join('');
         }
 
-        // =====================================================================
-        // 6. 선수 등록 모달 & 복수 포지션 미리보기 / 계정 전환
-        // =====================================================================
         window.updateProfilePosPreview = function() {
             const checked = Array.from(document.querySelectorAll('input[name="profPos"]:checked')).map(c => c.value);
             const badge = document.getElementById('profPosSummaryBadge');
@@ -1386,9 +1254,6 @@
             showToast(`'${target.nickname}' 선수 프로필로 전환되었습니다!`, 'success');
         };
 
-        // =====================================================================
-        // 7. 2인 · 3인 · 5인 파티 만들기 (1인 1파티 제한 적용)
-        // =====================================================================
         window.openCreateModal = function() {
             if (!myProfile) {
                 showToast('먼저 내 선수카드(닉네임/포지션)를 등록해 주세요!', 'info');
@@ -1532,9 +1397,6 @@
             showToast(`${size}인 파티방이 개설되었습니다!`, 'success');
         };
 
-        // =====================================================================
-        // 8. 주전 슬롯 합류 (신규 참가 + 벤치 대기자의 수동 주전 승격)
-        // =====================================================================
         window.openJoinModal = function(partyId, preselectedSlotIndex = null) {
             if (!myProfile) {
                 showToast('먼저 내 선수카드(닉네임/포지션)를 등록해 주세요!', 'info');
@@ -1698,7 +1560,6 @@
                     : s
             );
 
-            // 만약 이 방의 벤치 대기열에 있었다면 벤치 목록에서 제거
             const wasOnBench = (party.bench || []).some(b => isSamePlayer(b, myProfile));
             const updatedBench = (party.bench || []).filter(b => !isSamePlayer(b, myProfile));
 
@@ -1722,9 +1583,6 @@
             );
         };
 
-        // =====================================================================
-        // 9. 벤치(대기열) 등록 / 취소 & 파티 나가기 / 방장 관리 (자동 승격 없음)
-        // =====================================================================
         window.joinBench = async function(partyId) {
             if (!myProfile) {
                 showToast('먼저 내 선수카드(닉네임/포지션)를 등록해 주세요!', 'info');
@@ -1789,7 +1647,6 @@
             showToast('벤치 대기를 취소했습니다.', 'info');
         };
 
-        // 주전 나가기: 벤치 자동 승격 없이 슬롯만 비워둠 (시간 되는 대기자가 직접 클릭해서 올라감)
         window.leaveParty = async function(partyId) {
             if (!myProfile) return;
             const party = parties.find(p => p.id === partyId);
@@ -1873,9 +1730,6 @@
             }, 60);
         };
 
-        // =====================================================================
-        // 10. 필터 및 유틸리티 함수
-        // =====================================================================
         window.setSizeFilter = function(size) {
             currentSizeFilter = size;
             document.querySelectorAll('.size-filter-btn').forEach(btn => {
