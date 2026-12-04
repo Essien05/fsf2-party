@@ -238,7 +238,7 @@
                         <h2 class="text-lg sm:text-xl font-extrabold text-white">오픈톡 등록 선수 명단</h2>
                         <span id="memberCountBadge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">0명</span>
                     </div>
-                    <p class="text-xs text-slate-400 mt-1">선수카드를 등록한 멤버 목록입니다. 다른 기기에서 접속 시 본인 닉네임을 클릭해 바로 로그인 전환할 수 있습니다.</p>
+                    <p class="text-xs text-slate-400 mt-1">선수카드를 등록한 멤버 목록입니다. 다른 기기로 접속 시 상단 [선수 등록하기]에서 본인 닉네임을 입력해 등록해 주세요.</p>
                 </div>
             </div>
 
@@ -796,7 +796,7 @@
                         <div>
                             <h2 class="text-lg font-extrabold text-white">내 선수카드를 먼저 등록하세요!</h2>
                             <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                                닉네임과 가능한 포지션(1~3개 복수 선택)을 등록하면 파티 개설, 주전 합류, 벤치 대기를 바로 이용할 수 있습니다. (이미 등록했다면 아래 명단에서 본인 닉네임을 클릭하세요)
+                                닉네임과 가능한 포지션(1~3개 복수 선택)을 등록하면 파티 개설, 주전 합류, 벤치 대기를 바로 이용할 수 있습니다.
                             </p>
                         </div>
                         <button onclick="openProfileModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#00E676] to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-[#00E676]/20">
@@ -1115,19 +1115,18 @@
                 const isMe = myProfile && member.id === myProfile.id;
 
                 return `
-                    <button type="button" onclick="quickSwitchMember('${member.id}')" title="클릭 시 이 선수 프로필로 전환"
-                        class="text-left p-3 rounded-xl bg-pitch-900/90 border ${isMe ? 'border-[#00E676]/60 bg-[#00E676]/5' : 'border-slate-800 hover:border-slate-700'} transition cursor-pointer group flex flex-col justify-between gap-2">
+                    <div class="text-left p-3 rounded-xl bg-pitch-900/90 border ${isMe ? 'border-[#00E676]/60 bg-[#00E676]/5' : 'border-slate-800'} transition flex flex-col justify-between gap-2">
                         <div>
                             <div class="flex items-center justify-between gap-1.5 mb-1.5">
                                 <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(member.nickname)}</div>
-                                ${isMe ? '<span class="text-[10px] font-extrabold text-[#00E676] shrink-0">접속중</span>' : '<span class="text-[10px] text-slate-500 opacity-0 group-hover:opacity-100 transition shrink-0">전환</span>'}
+                                ${isMe ? '<span class="text-[10px] font-extrabold text-[#00E676] shrink-0">접속중</span>' : ''}
                             </div>
                             <div class="flex flex-wrap items-center gap-1">
                                 ${renderPositionBadgesHtml(positions, true)}
                             </div>
                         </div>
                         <div class="text-[11px] text-slate-400 truncate">${escapeHtml(member.time)}</div>
-                    </button>
+                    </div>
                 `;
             }).join('');
         }
@@ -1234,24 +1233,7 @@
             saveLocalProfile(null);
             closeProfileModal();
             renderAll();
-            showToast('로그아웃되었습니다. 다른 선수카드로 등록하거나 전환할 수 있습니다.', 'info');
-        };
-
-        window.quickSwitchMember = function(memberId) {
-            const target = members.find(m => m.id === memberId);
-            if (!target) return;
-            if (myProfile && myProfile.id === target.id) {
-                openProfileModal();
-                return;
-            }
-            saveLocalProfile({
-                id: target.id,
-                nickname: target.nickname,
-                positions: normalizePositions(target),
-                time: target.time
-            });
-            renderAll();
-            showToast(`'${target.nickname}' 선수 프로필로 전환되었습니다!`, 'success');
+            showToast('로그아웃되었습니다. 상단 [선수 등록하기]에서 내 선수카드를 등록할 수 있습니다.', 'info');
         };
 
         window.openCreateModal = function() {
