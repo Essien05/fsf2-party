@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프리스타일풋볼2 | 오픈카톡방 멤버 전용 파티 매칭</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts & Pretendard -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Pretendard"', '"Noto Sans KR"', 'sans-serif'],
+                        display: ['"Black Han Sans"', 'sans-serif'],
+                        hud: ['"Rajdhani"', '"Orbitron"', 'sans-serif'],
+                    },
+                    colors: {
+                        pitch: {
+                            950: '#070B12',
+                            900: '#0D131F',
+                            800: '#151E30',
+                            700: '#1E293B',
+                        },
+                        pos: {
+                            fw: '#FF3B5C',      // 공격수 - 빨간색
+                            fwBg: 'rgba(255, 59, 92, 0.14)',
+                            mf: '#00E676',      // 미드필더 - 초록색
+                            mfBg: 'rgba(0, 230, 118, 0.14)',
+                            df: '#2979FF',      // 수비수 - 파란색
+                            dfBg: 'rgba(41, 121, 255, 0.14)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070B12;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(0, 230, 118, 0.11) 0%, transparent 55%),
+                radial-gradient(circle at 85% 20%, rgba(41, 121, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: #F8FAFC;
+        }
+
+        .stadium-glow {
+            box-shadow: 0 0 32px -6px rgba(0, 230, 118, 0.22);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0D131F;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27354F;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3B4E73;
+        }
+
+        .slot-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .slot-card:hover:not(.slot-filled):not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .live-dot {
+            animation: pulse-border 1.8s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#00E676] selection:text-slate-950">
+
+    <!-- 상단 네비게이션 바 -->
+    <header class="sticky top-0 z-40 bg-pitch-950/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- 브랜드 로고 -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#00E676] via-teal-500 to-[#2979FF] flex items-center justify-center shadow-lg shadow-[#00E676]/20 shrink-0">
+                    <i data-lucide="trophy" class="w-5 h-5 text-slate-950"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-display text-lg sm:text-2xl tracking-wide text-white truncate">프리스타일풋볼2</span>
+                        <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 rounded-full shrink-0">멤버 전용</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">오픈카톡방 실시간 파티 매칭 & 벤치 대기 시스템</p>
+                </div>
+            </div>
+
+            <!-- 우측: 내 선수카드 버튼 & 빠른 파티 만들기 -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <button id="headerProfileBtn" onclick="openProfileModal()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-pitch-800 hover:bg-pitch-700 border border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer">
+                    <span id="headerPosDots" class="flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                    </span>
+                    <span id="headerNickname" class="text-slate-200 max-w-[96px] sm:max-w-[140px] truncate">선수 등록 필요</span>
+                    <i data-lucide="user-cog" class="w-3.5 h-3.5 text-slate-400"></i>
+                </button>
+
+                <button id="headerCreateBtn" onclick="openCreateModal()" class="px-3.5 py-2 rounded-xl bg-[#00E676] hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-lg shadow-[#00E676]/20 cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>파티 만들기</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 내 현재 참여 중인 파티 실시간 상태 배너 (1인 1파티 안내) -->
+    <div id="activePartyBanner" class="hidden bg-gradient-to-r from-[#00E676]/15 via-pitch-900 to-[#2979FF]/15 border-b border-[#00E676]/40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-[#00E676] text-slate-950 text-[11px] font-black shrink-0" id="activePartyRoleTag">주전 참여중</span>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-white truncate" id="activePartyBannerTitle">참여 중인 파티 제목</p>
+                    <p class="text-[11px] text-slate-300 truncate" id="activePartyBannerSub">1인 1파티 규칙: 다른 방에 들어가려면 현재 파티에서 먼저 나와주세요.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+                <button type="button" onclick="scrollToMyParty()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-600 transition cursor-pointer">
+                    내 파티로 이동
+                </button>
+                <button type="button" id="activeBannerLeaveBtn" class="px-3 py-1.5 rounded-lg bg-[#FF3B5C]/15 hover:bg-[#FF3B5C]/25 text-[#FF3B5C] border border-[#FF3B5C]/40 text-xs font-bold transition cursor-pointer">
+                    파티 나가기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 히어로 & 내 선수 프로필 카드 영역 -->
+    <section class="relative overflow-hidden border-b border-slate-800/80">
+        <!-- 피치 센터 서클 배경 SVG -->
+        <div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-15">
+            <svg class="w-[620px] h-[620px] text-[#00E676]" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="78" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
+                <circle cx="100" cy="100" r="32" stroke="currentColor" stroke-width="1"/>
+                <line x1="100" y1="0" x2="100" y2="200" stroke="currentColor" stroke-width="1"/>
+            </svg>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <!-- 좌측 타이틀 및 포지션 컬러 안내 -->
+                <div class="space-y-3 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs font-medium text-slate-300">
+                        <span class="w-2 h-2 rounded-full bg-[#00E676] live-dot"></span>
+                        <span>오픈카톡방 <strong class="text-white">'프리스타일풋볼2'</strong> 실시간 매칭 로비</span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-[40px] leading-tight text-white">
+                        내 선수카드 등록하고<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#FF3B5C] via-[#00E676] to-[#2979FF]">2인 · 3인 · 5인 파티 & 벤치 대기!</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        한 사람당 <strong>1개의 파티(주전 또는 벤치)</strong>만 참여할 수 있습니다. 정원이 다 찬 방도 <strong>벤치 대기</strong>로 줄을 서고, 빈 자리가 나면 시간 되는 대기자가 직접 클릭해 올라갈 수 있습니다.
+                    </p>
+
+                    <!-- 포지션 컬러 범례 -->
+                    <div class="pt-1 flex flex-wrap items-center gap-2 text-xs font-bold">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pos-fwBg text-[#FF3B5C] border border-[#FF3B5C]/40">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#FF3B5C]"></span> 공격수 (FW)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pos-mfBg text-[#00E676] border border-[#00E676]/40">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#00E676]"></span> 미드필더 (MF)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pos-dfBg text-[#2979FF] border border-[#2979FF]/40">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#2979FF]"></span> 수비수 (DF)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 우측: 내 선수카드 (프로필 등록/로그인 상태 카드) -->
+                <div id="myPlayerCardContainer" class="bg-pitch-900/95 border border-slate-700/90 rounded-2xl p-5 sm:p-6 lg:w-[390px] stadium-glow">
+                    <!-- JS로 동적 렌더링 -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+        <!-- 섹션 1: 실시간 파티방 대기열 (2인 / 3인 / 5인 파티 + 벤치 대기석) -->
+        <section id="partyRoomsSection" class="space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md bg-[#00E676]/15 text-[#00E676] font-hud font-bold text-xs tracking-wider">MATCH LOBBY</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white">실시간 파티방 대기열</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">빈 주전 슬롯을 누르면 바로 합류하며, 마감된 방은 하단 <strong class="text-amber-300">벤치(대기석)</strong>에 등록할 수 있습니다.</p>
+                </div>
+
+                <!-- 필터 바: 파티 규모 & 포지션 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex p-1 rounded-xl bg-pitch-900 border border-slate-800" id="sizeFilterGroup">
+                        <button data-size="ALL" onclick="setSizeFilter('ALL')" class="size-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white transition cursor-pointer">전체</button>
+                        <button data-size="2" onclick="setSizeFilter('2')" class="size-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">2인 파티</button>
+                        <button data-size="3" onclick="setSizeFilter('3')" class="size-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">3인 파티</button>
+                        <button data-size="5" onclick="setSizeFilter('5')" class="size-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">5인 파티</button>
+                    </div>
+
+                    <div class="inline-flex p-1 rounded-xl bg-pitch-900 border border-slate-800" id="posFilterGroup">
+                        <button data-pos="ALL" onclick="setPosFilter('ALL')" class="pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white transition cursor-pointer">전체 포지션</button>
+                        <button data-pos="FW" onclick="setPosFilter('FW')" class="pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#FF3B5C] hover:bg-[#FF3B5C]/10 transition cursor-pointer">공격수</button>
+                        <button data-pos="MF" onclick="setPosFilter('MF')" class="pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#00E676] hover:bg-[#00E676]/10 transition cursor-pointer">미드필더</button>
+                        <button data-pos="DF" onclick="setPosFilter('DF')" class="pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#2979FF] hover:bg-[#2979FF]/10 transition cursor-pointer">수비수</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 파티방 카드 그리드 -->
+            <div id="partyRoomsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+        </section>
+
+        <hr class="border-slate-800/80">
+
+        <!-- 섹션 2: 오픈톡 등록 선수 명단 (가입된 멤버 현황) -->
+        <section id="membersSection" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md bg-[#2979FF]/15 text-[#2979FF] font-hud font-bold text-xs tracking-wider">REGISTERED ROSTER</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white">오픈톡 등록 선수 명단</h2>
+                        <span id="memberCountBadge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">0명</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">선수카드를 등록한 멤버 목록입니다. 다른 기기에서 접속 시 본인 닉네임을 클릭해 바로 로그인 전환할 수 있습니다.</p>
+                </div>
+            </div>
+
+            <div id="registeredMembersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="border-t border-slate-800/80 bg-pitch-950/90 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-300">프리스타일풋볼2</span>
+                <span>•</span>
+                <span>오픈카톡방 멤버 전용 실시간 파티 매칭 허브</span>
+            </div>
+            <div class="text-slate-500">
+                1인 1파티 규칙 적용 · 벤치 대기 및 수동 주전 합류 지원
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 1: 내 선수카드 등록 / 수정 (복수 포지션 / 올라운더 선택) -->
+    <!-- ===================================================================== -->
+    <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-pitch-900 border border-slate-700 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-pitch-800/90 border-b border-slate-700/80 flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="id-card" class="w-5 h-5 text-[#00E676]"></i>
+                    <span id="profileModalTitle">내 선수카드 등록</span>
+                </h3>
+                <button onclick="closeProfileModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="profileForm" onsubmit="handleProfileSubmit(event)" class="p-6 space-y-4">
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    오픈카톡방에서 사용하는 닉네임과 가능한 포지션(1~3개 복수 선택)을 등록해 두면 재방문 시에도 자동 로그인됩니다.
+                </p>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">인게임 / 오픈카톡 닉네임 <span class="text-[#FF3B5C]">*</span></label>
+                    <input type="text" id="profNickname" required maxlength="16" placeholder="예: 스트라이커킹"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-pitch-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#00E676]">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-bold text-slate-300">가능 포지션 선택 (복수 선택 가능) <span class="text-[#FF3B5C]">*</span></label>
+                        <span id="profPosSummaryBadge" class="text-[11px] font-extrabold text-slate-400">1개 이상 선택</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="profPos" value="FW" class="peer sr-only" onchange="updateProfilePosPreview()" checked>
+                            <div class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border border-slate-700 bg-pitch-950 text-xs font-bold text-slate-400 peer-checked:border-[#FF3B5C] peer-checked:bg-[#FF3B5C]/20 peer-checked:text-[#FF3B5C] transition">
+                                <span class="w-3 h-3 rounded-full bg-[#FF3B5C]"></span>
+                                <span>공격수 (FW)</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="profPos" value="MF" class="peer sr-only" onchange="updateProfilePosPreview()">
+                            <div class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border border-slate-700 bg-pitch-950 text-xs font-bold text-slate-400 peer-checked:border-[#00E676] peer-checked:bg-[#00E676]/20 peer-checked:text-[#00E676] transition">
+                                <span class="w-3 h-3 rounded-full bg-[#00E676]"></span>
+                                <span>미드필더 (MF)</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="profPos" value="DF" class="peer sr-only" onchange="updateProfilePosPreview()">
+                            <div class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border border-slate-700 bg-pitch-950 text-xs font-bold text-slate-400 peer-checked:border-[#2979FF] peer-checked:bg-[#2979FF]/20 peer-checked:text-[#2979FF] transition">
+                                <span class="w-3 h-3 rounded-full bg-[#2979FF]"></span>
+                                <span>수비수 (DF)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">주 접속 시간대 <span class="text-[#FF3B5C]">*</span></label>
+                    <input type="text" id="profTime" required maxlength="25" placeholder="예: 평일 밤 9시~12시 / 주말 오후"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-pitch-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#00E676]">
+                </div>
+
+                <div class="pt-2 flex items-center justify-between gap-2">
+                    <button type="button" id="logoutProfileBtn" onclick="logoutCurrentProfile()" class="hidden px-3.5 py-2.5 rounded-xl bg-[#FF3B5C]/10 hover:bg-[#FF3B5C]/20 text-[#FF3B5C] border border-[#FF3B5C]/30 text-xs font-bold transition cursor-pointer">
+                        로그아웃
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeProfileModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold transition cursor-pointer">
+                            취소
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#00E676] hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-lg shadow-[#00E676]/20 cursor-pointer">
+                            선수카드 저장
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 2: 2인 · 3인 · 5인 파티 방 만들기 -->
+    <!-- ===================================================================== -->
+    <div id="createModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-pitch-900 border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-pitch-800/80 border-b border-slate-700/80 flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2" id="createModalTitle">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-[#00E676]"></i>
+                    <span>새 파티방 만들기</span>
+                </h3>
+                <button onclick="closeCreateModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="createForm" onsubmit="handleCreateSubmit(event)" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-2">파티 규모 선택</label>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="partySizeOption" value="2" class="peer sr-only" onchange="updateCreatePartySlots()">
+                            <div class="text-center py-2.5 px-2 rounded-xl border border-slate-700 bg-pitch-950 text-xs font-bold text-slate-400 peer-checked:border-[#00E676] peer-checked:bg-[#00E676]/15 peer-checked:text-[#00E676] transition">
+                                2인 파티
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="partySizeOption" value="3" class="peer sr-only" checked onchange="updateCreatePartySlots()">
+                            <div class="text-center py-2.5 px-2 rounded-xl border border-slate-700 bg-pitch-950 text-xs font-bold text-slate-400 peer-checked:border-[#00E676] peer-checked:bg-[#00E676]/15 peer-checked:text-[#00E676] transition">
+                                3인 파티
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="partySizeOption" value="5" class="peer sr-only" onchange="updateCreatePartySlots()">
+                            <div class="text-center py-2.5 px-2 rounded-xl border border-slate-700 bg-pitch-950 text-xs font-bold text-slate-400 peer-checked:border-[#00E676] peer-checked:bg-[#00E676]/15 peer-checked:text-[#00E676] transition">
+                                5인 파티
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 자동 연동된 내 선수 정보 요약 배너 -->
+                <div class="p-3.5 rounded-xl bg-pitch-950 border border-slate-800 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-sm font-black text-white truncate" id="createProfileNick">닉네임</span>
+                            <div id="createProfileBadges" class="flex flex-wrap items-center gap-1"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">내 선수카드 정보로 방장이 자동 등록됩니다</p>
+                    </div>
+                    <button type="button" onclick="closeCreateModal(); openProfileModal();" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 shrink-0 transition cursor-pointer">
+                        프로필 수정
+                    </button>
+                </div>
+
+                <!-- 이번 파티에서 방장 본인이 뛸 포지션 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-2">이번 매치 내 포지션 (방장 슬롯)</label>
+                    <div id="hostMatchPosChoices" class="grid grid-cols-3 gap-2.5"></div>
+                </div>
+
+                <!-- 플레이 가능 시간 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">플레이 시간 <span class="text-[#FF3B5C]">*</span></label>
+                    <input type="text" id="inputTime" required maxlength="25" placeholder="예: 지금 바로 ~ 밤 11시"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-pitch-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#00E676]">
+                </div>
+
+                <!-- 구하는 포지션 슬롯 설정 -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-slate-300">모집할 빈 자리 포지션 구성</label>
+                        <span class="text-[11px] text-slate-400" id="slotCountHint">나 포함 총 3인 구성</span>
+                    </div>
+                    <div id="dynamicSlotSelectors" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- 파티 방 제목 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">파티 방 제목 / 한마디 <span class="text-[#FF3B5C]">*</span></label>
+                    <input type="text" id="inputMemo" required maxlength="40" placeholder="예: 패스 위주로 즐겁게 호흡 맞추실 분들 구합니다!"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-pitch-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#00E676]">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeCreateModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold transition cursor-pointer">
+                        취소
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#00E676] hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-lg shadow-[#00E676]/20 cursor-pointer">
+                        파티방 개설하기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 3: 파티 빈 주전 슬롯 합류 (신규 참가 & 벤치 → 주전 수동 승격 공용) -->
+    <!-- ===================================================================== -->
+    <div id="joinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-pitch-900 border border-slate-700 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-pitch-800/80 border-b border-slate-700/80 flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2" id="joinModalTitle">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-[#00E676]"></i>
+                    <span>파티 주전 합류하기</span>
+                </h3>
+                <button onclick="closeJoinModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="joinForm" onsubmit="handleJoinSubmit(event)" class="p-6 space-y-4">
+                <div class="p-3.5 rounded-xl bg-pitch-950 border border-slate-800 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-[#00E676]" id="joinPartyBadge">3인 파티</span>
+                        <span class="text-xs text-slate-400" id="joinPartyTime">밤 10시~12시</span>
+                    </div>
+                    <p class="text-sm font-bold text-white" id="joinPartyTitle">방 제목</p>
+                </div>
+
+                <!-- 벤치 → 주전 이동 안내 (벤치 대기자가 클릭한 경우 표시) -->
+                <div id="benchPromotionNotice" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 font-medium leading-relaxed">
+                    현재 이 방의 <strong>벤치 대기열</strong>에 등록되어 있습니다. 확인을 누르면 벤치에서 내려와 선택한 주전 슬롯으로 바로 올라갑니다!
+                </div>
+
+                <!-- 참가자 정보 (자동 연동) -->
+                <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 flex items-center justify-between gap-2">
+                    <span class="text-xs text-slate-400 shrink-0">참가 선수</span>
+                    <div class="flex flex-wrap items-center justify-end gap-1.5" id="joinPlayerDisplay"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-2">합류할 빈 포지션 슬롯 선택 <span class="text-[#FF3B5C]">*</span></label>
+                    <div id="joinSlotChoices" class="grid grid-cols-1 gap-2"></div>
+                </div>
+
+                <!-- '포지션 무관' 슬롯 선택 시 플레이할 포지션 지정 -->
+                <div id="joinAnyRoleWrapper" class="hidden space-y-2 pt-1">
+                    <label class="block text-xs font-bold text-slate-300">이번 매치에서 맡을 내 포지션</label>
+                    <div id="joinAnyRoleChoices" class="grid grid-cols-3 gap-2"></div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeJoinModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold transition cursor-pointer">
+                        취소
+                    </button>
+                    <button type="submit" id="joinSubmitBtn" class="px-5 py-2.5 rounded-xl bg-[#00E676] hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold transition cursor-pointer">
+                        바로 합류하기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 커스텀 토스트 알림 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Firebase SDK & 애플리케이션 스크립트 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =====================================================================
+        // 1. 포지션 컬러 메타데이터 (공격수=#FF3B5C, 미드필더=#00E676, 수비수=#2979FF)
+        // =====================================================================
+        const POS_ORDER = ['FW', 'MF', 'DF'];
+        const POS_CONFIG = {
+            FW: {
+                code: 'FW',
+                name: '공격수',
+                dotClass: 'bg-[#FF3B5C]',
+                textClass: 'text-[#FF3B5C]',
+                badgeClass: 'bg-[#FF3B5C]/15 text-[#FF3B5C] border-[#FF3B5C]/40',
+                slotEmptyClass: 'border-[#FF3B5C]/45 bg-[#FF3B5C]/5 hover:bg-[#FF3B5C]/15 text-[#FF3B5C]',
+                slotFilledClass: 'border-[#FF3B5C]/65 bg-[#FF3B5C]/20 text-white'
+            },
+            MF: {
+                code: 'MF',
+                name: '미드필더',
+                dotClass: 'bg-[#00E676]',
+                textClass: 'text-[#00E676]',
+                badgeClass: 'bg-[#00E676]/15 text-[#00E676] border-[#00E676]/40',
+                slotEmptyClass: 'border-[#00E676]/45 bg-[#00E676]/5 hover:bg-[#00E676]/15 text-[#00E676]',
+                slotFilledClass: 'border-[#00E676]/65 bg-[#00E676]/20 text-white'
+            },
+            DF: {
+                code: 'DF',
+                name: '수비수',
+                dotClass: 'bg-[#2979FF]',
+                textClass: 'text-[#2979FF]',
+                badgeClass: 'bg-[#2979FF]/15 text-[#2979FF] border-[#2979FF]/40',
+                slotEmptyClass: 'border-[#2979FF]/45 bg-[#2979FF]/5 hover:bg-[#2979FF]/15 text-[#2979FF]',
+                slotFilledClass: 'border-[#2979FF]/65 bg-[#2979FF]/20 text-white'
+            },
+            ANY: {
+                code: 'ANY',
+                name: '포지션 무관',
+                dotClass: 'bg-slate-400',
+                textClass: 'text-slate-300',
+                badgeClass: 'bg-slate-700/60 text-slate-200 border-slate-600',
+                slotEmptyClass: 'border-slate-600 border-dashed bg-slate-800/40 hover:bg-slate-800 text-slate-300',
+                slotFilledClass: 'border-slate-500 bg-slate-700/50 text-white'
+            }
+        };
+
+        function normalizePositions(entity) {
+            if (!entity) return ['FW'];
+            if (Array.isArray(entity.positions) && entity.positions.length > 0) {
+                return POS_ORDER.filter(p => entity.positions.includes(p));
+            }
+            if (entity.pos && POS_ORDER.includes(entity.pos)) {
+                return [entity.pos];
+            }
+            return ['FW'];
+        }
+
+        function isAllRounder(positions) {
+            return positions && positions.length === 3;
+        }
+
+        function renderPositionBadgesHtml(positions, compact = false) {
+            const list = Array.isArray(positions) && positions.length > 0 ? positions : ['FW'];
+            const badges = list.map(code => {
+                const cfg = POS_CONFIG[code] || POS_CONFIG.FW;
+                return `
+                    <span class="inline-flex items-center gap-1 ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-[11px]'} rounded-md border font-extrabold ${cfg.badgeClass}">
+                        <span class="w-1.5 h-1.5 rounded-full ${cfg.dotClass}"></span>
+                        ${cfg.name}
+                    </span>
+                `;
+            }).join('');
+
+            if (isAllRounder(list)) {
+                return `
+                    <span class="inline-flex items-center gap-1 ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-[11px]'} rounded-md border border-amber-400/50 bg-gradient-to-r from-[#FF3B5C]/20 via-[#00E676]/20 to-[#2979FF]/20 text-amber-200 font-black">
+                        ★ 올라운더
+                    </span>
+                    ${badges}
+                `;
+            }
+            return badges;
+        }
+
+        // =====================================================================
+        // 2. 초기 샘플 데이터 (주전 슬롯 + 벤치 대기열 포함)
+        // =====================================================================
+        const SEED_PARTIES = [
+            {
+                id: 'seed-party-1',
+                size: 3,
+                title: '지금 바로 3인 파티 빠르게 5판 돌리실 분!',
+                time: '지금 바로 ~ 오후 7시',
+                createdAt: Date.now() - 1000 * 60 * 3,
+                hostId: 'seed-member-1',
+                slots: [
+                    { pos: 'FW', nickname: '원더골제조기', memberId: 'seed-member-1' },
+                    { pos: 'MF', nickname: '패스마스터현', memberId: 'seed-member-2' },
+                    { pos: 'DF', nickname: null, memberId: null }
+                ],
+                bench: [
+                    { memberId: 'seed-member-7', nickname: '골결정력100', positions: ['FW', 'MF'], joinedAt: Date.now() - 1000 * 60 * 2 }
+                ]
+            },
+            {
+                id: 'seed-party-2',
+                size: 5,
+                title: '오늘 밤 5인 풀파티 호흡 맞추실 분들 모집합니다',
+                time: '오늘 밤 9시 ~ 12시',
+                createdAt: Date.now() - 1000 * 60 * 15,
+                hostId: 'seed-member-3',
+                slots: [
+                    { pos: 'FW', nickname: '스트라이커준', memberId: 'seed-member-3' },
+                    { pos: 'FW', nickname: '감아차기장인', memberId: 'seed-member-6' },
+                    { pos: 'MF', nickname: '중원지배자', memberId: 'seed-member-4' },
+                    { pos: 'DF', nickname: '통곡의벽민수', memberId: 'seed-member-5' },
+                    { pos: 'DF', nickname: '철벽수비훈', memberId: 'seed-member-8' }
+                ],
+                bench: [
+                    { memberId: 'seed-member-9', nickname: '빌드업요정', positions: ['MF', 'DF'], joinedAt: Date.now() - 1000 * 60 * 10 }
+                ]
+            },
+            {
+                id: 'seed-party-3',
+                size: 2,
+                title: '공격수+미드 2인 듀오 호흡 맞추실 미드필더 구함',
+                time: '평일 저녁 8시 이후',
+                createdAt: Date.now() - 1000 * 60 * 32,
+                hostId: 'seed-member-10',
+                slots: [
+                    { pos: 'FW', nickname: '프리스타일러', memberId: 'seed-member-10' },
+                    { pos: 'MF', nickname: null, memberId: null }
+                ],
+                bench: []
+            }
+        ];
+
+        const SEED_MEMBERS = [
+            { id: 'seed-member-1', nickname: '원더골제조기', positions: ['FW', 'MF'], time: '오후 6시~10시', updatedAt: Date.now() - 3600000 },
+            { id: 'seed-member-2', nickname: '패스마스터현', positions: ['MF'], time: '저녁 7시~11시', updatedAt: Date.now() - 3500000 },
+            { id: 'seed-member-3', nickname: '스트라이커준', positions: ['FW'], time: '밤 9시~12시', updatedAt: Date.now() - 3400000 },
+            { id: 'seed-member-4', nickname: '중원지배자', positions: ['FW', 'MF', 'DF'], time: '밤 9시~새벽 1시', updatedAt: Date.now() - 3300000 },
+            { id: 'seed-member-5', nickname: '통곡의벽민수', positions: ['DF'], time: '밤 8시~12시', updatedAt: Date.now() - 3200000 },
+            { id: 'seed-member-6', nickname: '감아차기장인', positions: ['FW', 'DF'], time: '평일 저녁 8시 이후', updatedAt: Date.now() - 3100000 },
+            { id: 'seed-member-7', nickname: '골결정력100', positions: ['FW', 'MF'], time: '저녁 7시~10시', updatedAt: Date.now() - 3000000 },
+            { id: 'seed-member-8', nickname: '철벽수비훈', positions: ['DF'], time: '밤 9시~12시', updatedAt: Date.now() - 2900000 },
+            { id: 'seed-member-9', nickname: '빌드업요정', positions: ['MF', 'DF'], time: '밤 8시~11시', updatedAt: Date.now() - 2800000 },
+            { id: 'seed-member-10', nickname: '프리스타일러', positions: ['FW', 'MF', 'DF'], time: '평일 저녁 8시 이후', updatedAt: Date.now() - 2700000 }
+        ];
+
+        // =====================================================================
+        // 3. 상태 변수 & 1인 1파티 헬퍼 함수
+        // =====================================================================
+        const LOCAL_PROFILE_KEY = 'fsf2_my_player_profile_v4';
+        let myProfile = null; // { id, nickname, positions: ['FW', ...], time }
+        let parties = [];
+        let members = [];
+
+        let currentSizeFilter = 'ALL';
+        let currentPosFilter = 'ALL';
+        let activeJoinPartyId = null;
+        let pendingActionAfterProfile = null;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'fsf2-openchat-hub';
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJAo_w7SJHmxgpaGk_2htGDt0Hczjg5jQ",
+            authDomain: "fsf2-party-4c6c7.firebaseapp.com",
+            databaseURL: "https://fsf2-party-4c6c7-default-rtdb.firebaseio.com",
+            projectId: "fsf2-party-4c6c7",
+            storageBucket: "fsf2-party-4c6c7.firebasestorage.app",
+            messagingSenderId: "1091290901994",
+            appId: "1:1091290901994:web:946700fdc00e34225c5693"
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let useFirestore = false;
+
+        function isSamePlayer(entry, profile) {
+            if (!entry || !profile) return false;
+            return (entry.memberId && entry.memberId === profile.id) || (entry.nickname && entry.nickname === profile.nickname);
+        }
+
+        // 현재 로그인한 선수가 속한 파티 및 역할(주전/벤치) 조회 (1인 1파티 핵심 검사)
+        function getMyActiveMembership() {
+            if (!myProfile) return null;
+            for (const party of parties) {
+                const starterIdx = (party.slots || []).findIndex(s => isSamePlayer(s, myProfile));
+                if (starterIdx !== -1) {
+                    const isHost = party.hostId === myProfile.id || starterIdx === 0;
+                    return { party, role: isHost ? 'HOST' : 'STARTER', slotIndex: starterIdx };
+                }
+                const benchList = Array.isArray(party.bench) ? party.bench : [];
+                const benchIdx = benchList.findIndex(b => isSamePlayer(b, myProfile));
+                if (benchIdx !== -1) {
+                    return { party, role: 'BENCH', benchIndex: benchIdx };
+                }
+            }
+            return null;
+        }
+
+        async function initApp() {
+            loadLocalProfile();
+            renderMyProfileUI();
+
+            if (firebaseConfig) {
+                try {
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    currentUser = auth.currentUser;
+                    if (currentUser) {
+                        useFirestore = true;
+                        setupFirestoreListeners();
+                        if (myProfile) {
+                            await syncMyProfileToCloud(myProfile);
+                        }
+                        return;
+                    }
+                } catch (err) {
+                    console.error('Firebase init fallback to local:', err);
+                }
+            }
+
+            useFirestore = false;
+            parties = [...SEED_PARTIES];
+            members = [...SEED_MEMBERS];
+            if (myProfile && !members.some(m => m.id === myProfile.id)) {
+                members.unshift(myProfile);
+            }
+            renderAll();
+        }
+
+        function setupFirestoreListeners() {
+            if (!useFirestore || !currentUser) return;
+
+            const partiesCol = collection(db, 'artifacts', appId, 'public', 'data', 'parties');
+            const membersCol = collection(db, 'artifacts', appId, 'public', 'data', 'members');
+
+            let initialPartiesChecked = false;
+            let initialMembersChecked = false;
+
+            onSnapshot(partiesCol, async (snapshot) => {
+                if (snapshot.empty && !initialPartiesChecked) {
+                    initialPartiesChecked = true;
+                    for (const p of SEED_PARTIES) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', p.id), p);
+                    }
+                    return;
+                }
+                initialPartiesChecked = true;
+                parties = snapshot.docs.map(d => ({
+                    id: d.id,
+                    bench: [],
+                    ...d.data()
+                })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderAll();
+            }, (err) => console.error('Parties snapshot error:', err));
+
+            onSnapshot(membersCol, async (snapshot) => {
+                if (snapshot.empty && !initialMembersChecked) {
+                    initialMembersChecked = true;
+                    for (const m of SEED_MEMBERS) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', m.id), m);
+                    }
+                    if (myProfile) {
+                        await syncMyProfileToCloud(myProfile);
+                    }
+                    return;
+                }
+                initialMembersChecked = true;
+                members = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                renderMembers();
+                lucide.createIcons();
+            }, (err) => console.error('Members snapshot error:', err));
+        }
+
+        // =====================================================================
+        // 4. 내 선수카드 & 상단 1인 1파티 상태 배너 렌더링
+        // =====================================================================
+        function loadLocalProfile() {
+            try {
+                const raw = localStorage.getItem(LOCAL_PROFILE_KEY);
+                if (!raw) {
+                    myProfile = null;
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                myProfile = {
+                    ...parsed,
+                    positions: normalizePositions(parsed)
+                };
+            } catch (e) {
+                myProfile = null;
+            }
+        }
+
+        function saveLocalProfile(profile) {
+            myProfile = profile ? { ...profile, positions: normalizePositions(profile) } : null;
+            try {
+                if (profile) {
+                    localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(myProfile));
+                } else {
+                    localStorage.removeItem(LOCAL_PROFILE_KEY);
+                }
+            } catch (e) {
+                console.error('Local profile save error:', e);
+            }
+        }
+
+        async function syncMyProfileToCloud(profile) {
+            if (!useFirestore || !currentUser || !profile) return;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', profile.id), {
+                    id: profile.id,
+                    nickname: profile.nickname,
+                    positions: normalizePositions(profile),
+                    time: profile.time,
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error('Sync member error:', e);
+            }
+        }
+
+        function renderActivePartyBanner() {
+            const banner = document.getElementById('activePartyBanner');
+            const headerCreateBtn = document.getElementById('headerCreateBtn');
+            const membership = getMyActiveMembership();
+
+            if (!membership) {
+                banner.classList.add('hidden');
+                if (headerCreateBtn) {
+                    headerCreateBtn.classList.remove('opacity-60');
+                }
+                return;
+            }
+
+            banner.classList.remove('hidden');
+            if (headerCreateBtn) {
+                headerCreateBtn.classList.add('opacity-60');
+            }
+
+            const { party, role, benchIndex } = membership;
+            const roleTag = document.getElementById('activePartyRoleTag');
+            const titleEl = document.getElementById('activePartyBannerTitle');
+            const subEl = document.getElementById('activePartyBannerSub');
+            const leaveBtn = document.getElementById('activeBannerLeaveBtn');
+
+            const hasEmptySlot = (party.slots || []).some(s => !s.nickname);
+
+            if (role === 'HOST') {
+                roleTag.textContent = '방장 참여중';
+                roleTag.className = 'px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[11px] font-black shrink-0';
+                subEl.textContent = '현재 파티방을 운영 중입니다. 다른 방에 들어가려면 현재 파티를 마감해 주세요.';
+                leaveBtn.textContent = '파티 마감(삭제)';
+                leaveBtn.onclick = () => deleteParty(party.id);
+            } else if (role === 'STARTER') {
+                roleTag.textContent = '주전 참여중';
+                roleTag.className = 'px-2 py-0.5 rounded-md bg-[#00E676] text-slate-950 text-[11px] font-black shrink-0';
+                subEl.textContent = '1인 1파티 규칙: 다른 방으로 이동하려면 현재 파티에서 먼저 나와주세요.';
+                leaveBtn.textContent = '파티 나가기';
+                leaveBtn.onclick = () => leaveParty(party.id);
+            } else {
+                roleTag.textContent = `벤치 대기 #${benchIndex + 1}`;
+                roleTag.className = 'px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-black shrink-0';
+                subEl.textContent = hasEmptySlot
+                    ? '⚡ 주전 빈 자리가 생겼습니다! 시간이 되시면 아래 파티의 빈 주전 슬롯을 클릭해 합류하세요.'
+                    : '정원 마감 대기 중입니다. 주전 자리가 비면 시간 되는 대기자가 클릭해 올라갈 수 있습니다.';
+                leaveBtn.textContent = '벤치 대기 취소';
+                leaveBtn.onclick = () => leaveBench(party.id);
+            }
+
+            titleEl.textContent = `[${party.size}인 파티] ${party.title}`;
+        }
+
+        function renderMyProfileUI() {
+            const headerPosDots = document.getElementById('headerPosDots');
+            const headerNickname = document.getElementById('headerNickname');
+            const container = document.getElementById('myPlayerCardContainer');
+            const membership = getMyActiveMembership();
+
+            if (!myProfile) {
+                headerPosDots.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 live-dot"></span>`;
+                headerNickname.textContent = '선수 등록하기';
+                headerNickname.className = 'text-amber-300 font-extrabold';
+
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 font-hud">PLAYER REGISTRATION</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">미등록 상태</span>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-extrabold text-white">내 선수카드를 먼저 등록하세요!</h2>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                닉네임과 가능한 포지션(1~3개 복수 선택)을 등록하면 파티 개설, 주전 합류, 벤치 대기를 바로 이용할 수 있습니다.
+                            </p>
+                        </div>
+                        <button onclick="openProfileModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#00E676] to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-[#00E676]/20">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>10초 만에 내 선수카드 등록하기</span>
+                        </button>
+                    </div>
+                `;
+            } else {
+                const positions = normalizePositions(myProfile);
+                headerPosDots.innerHTML = positions.map(code => {
+                    const cfg = POS_CONFIG[code];
+                    return `<span class="w-2 h-2 rounded-full ${cfg.dotClass}"></span>`;
+                }).join('');
+                headerNickname.textContent = myProfile.nickname;
+                headerNickname.className = 'text-white font-extrabold max-w-[100px] sm:max-w-[140px] truncate';
+
+                const primaryActionHtml = membership
+                    ? `
+                        <button onclick="scrollToMyParty()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-[#00E676] border border-[#00E676]/40 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            <span>참여 중인 파티 보기 (${membership.role === 'BENCH' ? '벤치 대기중' : '주전 참여중'})</span>
+                        </button>
+                    `
+                    : `
+                        <button onclick="openCreateModal()" class="w-full py-2.5 px-4 rounded-xl bg-[#00E676] hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-md">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                            <span>새 2인 · 3인 · 5인 파티방 만들기</span>
+                        </button>
+                    `;
+
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#00E676] font-hud">MY PLAYER CARD</span>
+                            <button onclick="openProfileModal()" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition cursor-pointer">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span>프로필 변경</span>
+                            </button>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-pitch-950/90 border border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-base font-black text-white truncate">${escapeHtml(myProfile.nickname)}</span>
+                                <div class="flex items-center gap-1 text-xs text-slate-400 shrink-0">
+                                    <i data-lucide="clock" class="w-3 h-3 text-amber-400"></i>
+                                    <span class="max-w-[140px] truncate">${escapeHtml(myProfile.time)}</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                ${renderPositionBadgesHtml(positions, true)}
+                            </div>
+                        </div>
+
+                        ${primaryActionHtml}
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // 5. 전체 렌더링 함수 (파티방 + 벤치 대기석 / 등록 멤버 명단)
+        // =====================================================================
+        function renderAll() {
+            renderActivePartyBanner();
+            renderMyProfileUI();
+            renderParties();
+            renderMembers();
+            lucide.createIcons();
+        }
+
+        function renderParties() {
+            const grid = document.getElementById('partyRoomsGrid');
+            if (!grid) return;
+
+            const myMembership = getMyActiveMembership();
+
+            const filtered = parties.filter(party => {
+                if (currentSizeFilter !== 'ALL' && String(party.size) !== currentSizeFilter) {
+                    return false;
+                }
+                if (currentPosFilter !== 'ALL') {
+                    const hasMatchingEmptySlot = (party.slots || []).some(s => !s.nickname && (s.pos === currentPosFilter || s.pos === 'ANY'));
+                    if (!hasMatchingEmptySlot) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 px-4 rounded-2xl bg-pitch-900/70 border border-slate-800 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-full bg-slate-800 mx-auto flex items-center justify-center text-slate-400">
+                            <i data-lucide="search-x" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-300">조건에 맞는 파티방이 없습니다.</p>
+                        <p class="text-xs text-slate-500">직접 새 파티방을 만들어 오픈톡 멤버들을 모집해 보세요!</p>
+                        <button onclick="openCreateModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00E676] hover:brightness-110 text-slate-950 font-bold text-xs transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i> 새 파티방 만들기
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(party => {
+                const slots = party.slots || [];
+                const benchList = Array.isArray(party.bench) ? party.bench : [];
+                const filledCount = slots.filter(s => s.nickname).length;
+                const isFull = filledCount >= party.size;
+
+                const isInThisPartyStarter = myProfile && slots.some(s => isSamePlayer(s, myProfile));
+                const isInThisPartyBench = myProfile && benchList.some(b => isSamePlayer(b, myProfile));
+                const isInThisParty = isInThisPartyStarter || isInThisPartyBench;
+                const isInOtherParty = Boolean(myMembership && myMembership.party.id !== party.id);
+                const isHost = myProfile && (party.hostId === myProfile.id || (slots[0] && isSamePlayer(slots[0], myProfile)));
+
+                const sizeBadgeStyle = party.size === 2
+                    ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                    : party.size === 3
+                        ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                        : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+                // 주전 슬롯 렌더링
+                const slotsHtml = slots.map((slot, idx) => {
+                    const effectivePos = slot.assignedPos || slot.pos;
+                    const cfg = POS_CONFIG[effectivePos] || POS_CONFIG.ANY;
+
+                    if (slot.nickname) {
+                        const isMe = myProfile && isSamePlayer(slot, myProfile);
+                        const canKick = isHost && !isMe;
+                        return `
+                            <div class="slot-card slot-filled flex items-center justify-between px-3 py-2 rounded-xl border ${cfg.slotFilledClass} ${isMe ? 'ring-1 ring-amber-400/70' : ''}">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0 ${cfg.dotClass}"></span>
+                                    <span class="text-[11px] font-extrabold ${cfg.textClass} shrink-0">${cfg.name}</span>
+                                    <span class="text-xs font-bold text-white truncate">${escapeHtml(slot.nickname)}</span>
+                                    ${isMe ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 font-extrabold shrink-0">나</span>' : ''}
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${idx === 0 ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-black/30 text-slate-300 font-bold">방장</span>' : '<i data-lucide="check" class="w-3.5 h-3.5 text-slate-300"></i>'}
+                                    ${canKick ? `<button type="button" onclick="kickStarter('${party.id}', ${idx})" title="슬롯 비우기" class="p-1 rounded hover:bg-black/30 text-slate-400 hover:text-[#FF3B5C] transition cursor-pointer"><i data-lucide="user-minus" class="w-3.5 h-3.5"></i></button>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const slotCfg = POS_CONFIG[slot.pos] || POS_CONFIG.ANY;
+                        let actionLabel = '+ 원클릭 합류';
+                        let disabledAttr = '';
+                        let extraStyle = 'cursor-pointer';
+
+                        if (isInThisPartyStarter) {
+                            actionLabel = '주전 참여중';
+                            disabledAttr = 'disabled';
+                            extraStyle = 'opacity-65 cursor-not-allowed';
+                        } else if (isInThisPartyBench) {
+                            actionLabel = '⬆ 주전 올라가기';
+                        } else if (isInOtherParty) {
+                            actionLabel = '타 파티 참여중';
+                            extraStyle = 'opacity-60 cursor-not-allowed';
+                        }
+
+                        return `
+                            <button type="button" ${disabledAttr} onclick="openJoinModal('${party.id}', ${idx})"
+                                class="slot-card w-full flex items-center justify-between px-3 py-2 rounded-xl border border-dashed ${slotCfg.slotEmptyClass} transition ${extraStyle} group">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full ${slotCfg.dotClass} opacity-80 group-hover:opacity-100"></span>
+                                    <span class="text-[11px] font-extrabold ${slotCfg.textClass}">${slotCfg.name}</span>
+                                    <span class="text-xs text-slate-400 group-hover:text-white transition">빈 자리</span>
+                                </div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isInThisPartyBench ? 'bg-amber-400/20 text-amber-300' : 'bg-white/5 group-hover:bg-white/15 text-white'} transition">${actionLabel}</span>
+                            </button>
+                        `;
+                    }
+                }).join('');
+
+                // 주전 자리가 비었고 벤치 대기자가 있을 때 수동 합류 안내 배너
+                const hasEmptyAndBench = !isFull && benchList.length > 0;
+                const manualPromoteHintHtml = hasEmptyAndBench
+                    ? `
+                        <div class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[11px] text-amber-200 font-semibold flex items-center gap-1.5">
+                            <i data-lucide="arrow-up-circle" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                            <span>빈 자리 발생! 시간 되는 벤치 대기자는 빈 슬롯을 클릭해 합류하세요.</span>
+                        </div>
+                    `
+                    : '';
+
+                // 벤치(대기석) 영역 렌더링
+                const benchItemsHtml = benchList.length === 0
+                    ? `<p class="text-[11px] text-slate-500 py-1">현재 벤치 대기 인원이 없습니다.</p>`
+                    : `<div class="space-y-1.5">
+                        ${benchList.map((b, bIdx) => {
+                            const isMeBench = myProfile && isSamePlayer(b, myProfile);
+                            const bPosList = normalizePositions(b);
+                            const dotsHtml = bPosList.map(c => `<span class="w-2 h-2 rounded-full ${POS_CONFIG[c].dotClass}"></span>`).join('');
+                            return `
+                                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-pitch-950/90 border ${isMeBench ? 'border-amber-400/60' : 'border-slate-800'} text-xs">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="px-1.5 py-0.2 rounded bg-slate-800 text-amber-300 font-hud font-bold text-[10px] shrink-0">#${bIdx + 1}</span>
+                                        <span class="flex items-center gap-0.5 shrink-0">${dotsHtml}</span>
+                                        <span class="font-bold text-slate-200 truncate">${escapeHtml(b.nickname)}</span>
+                                        ${isMeBench ? '<span class="text-[10px] px-1 rounded bg-amber-400/20 text-amber-300 font-extrabold shrink-0">나</span>' : ''}
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        ${isMeBench ? `<button type="button" onclick="leaveBench('${party.id}')" class="text-[11px] font-bold text-[#FF3B5C] hover:underline cursor-pointer">대기취소</button>` : ''}
+                                        ${isHost && !isMeBench ? `<button type="button" onclick="kickBench('${party.id}', ${bIdx})" title="벤치에서 제외" class="p-0.5 text-slate-500 hover:text-[#FF3B5C] cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>`;
+
+                const canJoinBench = !isInThisParty && !isInOtherParty;
+                const benchActionBtnHtml = isInThisPartyBench
+                    ? `<span class="text-[11px] font-bold text-amber-300">대기 등록됨</span>`
+                    : canJoinBench
+                        ? `<button type="button" onclick="joinBench('${party.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[11px] font-extrabold transition cursor-pointer">+ 벤치 대기</button>`
+                        : '';
+
+                // 카드 최하단 버튼
+                let footerActionHtml = '';
+                if (isHost) {
+                    footerActionHtml = `
+                        <button onclick="deleteParty('${party.id}')" class="px-3 py-1.5 rounded-xl bg-[#FF3B5C]/15 hover:bg-[#FF3B5C]/25 text-[#FF3B5C] border border-[#FF3B5C]/30 text-xs font-bold transition cursor-pointer">
+                            파티 마감(삭제)
+                        </button>
+                    `;
+                } else if (isInThisPartyStarter) {
+                    footerActionHtml = `
+                        <button onclick="leaveParty('${party.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
+                            파티 나가기
+                        </button>
+                    `;
+                } else if (isInThisPartyBench) {
+                    footerActionHtml = !isFull
+                        ? `<button onclick="openJoinModal('${party.id}')" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:brightness-110 text-slate-950 text-xs font-extrabold transition cursor-pointer">빈 주전 자리 올라가기</button>`
+                        : `<button onclick="leaveBench('${party.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">벤치 나가기</button>`;
+                } else if (isInOtherParty) {
+                    footerActionHtml = `<span class="text-[11px] font-bold text-slate-500">다른 파티 참여중</span>`;
+                } else if (!isFull) {
+                    footerActionHtml = `
+                        <button onclick="openJoinModal('${party.id}')" class="px-4 py-2 rounded-xl bg-[#00E676] hover:brightness-110 text-slate-950 text-xs font-extrabold transition cursor-pointer shadow-sm">
+                            파티 참가하기
+                        </button>
+                    `;
+                } else {
+                    footerActionHtml = `
+                        <button onclick="joinBench('${party.id}')" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-extrabold transition cursor-pointer">
+                            정원 마감 · 벤치 대기
+                        </button>
+                    `;
+                }
+
+                return `
+                    <article id="party-card-${party.id}" class="bg-pitch-900/95 border ${isInThisParty ? 'border-[#00E676]/60 ring-1 ring-[#00E676]/30' : isFull ? 'border-slate-800' : 'border-slate-700/80 hover:border-slate-600'} rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-lg transition">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg border text-xs font-extrabold ${sizeBadgeStyle}">
+                                        ${party.size}인 파티
+                                    </span>
+                                    <span class="text-xs font-hud font-bold text-slate-400">
+                                        (${filledCount}/${party.size}명)
+                                    </span>
+                                    ${isInThisPartyStarter ? '<span class="px-2 py-0.5 rounded-md bg-[#00E676]/20 text-[#00E676] text-[10px] font-extrabold">주전 참여중</span>' : ''}
+                                    ${isInThisPartyBench ? '<span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[10px] font-extrabold">벤치 대기중</span>' : ''}
+                                </div>
+                                ${isFull
+                                    ? '<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[11px] font-bold">정원마감</span>'
+                                    : '<span class="px-2.5 py-1 rounded-full bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 text-[11px] font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#00E676] live-dot"></span>모집중</span>'
+                                }
+                            </div>
+
+                            <div>
+                                <h3 class="text-base font-bold text-white leading-snug line-clamp-2">${escapeHtml(party.title)}</h3>
+                                <div class="mt-2 flex items-center gap-1.5 text-xs text-amber-300/90 font-medium">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                                    <span>${escapeHtml(party.time)}</span>
+                                </div>
+                            </div>
+
+                            <!-- 주전 슬롯 목록 -->
+                            <div class="space-y-1.5 pt-1">
+                                ${slotsHtml}
+                            </div>
+
+                            ${manualPromoteHintHtml}
+
+                            <!-- 벤치 (대기석) 섹션 -->
+                            <div class="pt-2.5 mt-2 border-t border-slate-800/80 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[11px] font-hud font-bold uppercase tracking-wider text-slate-400">BENCH 대기석</span>
+                                        <span class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">${benchList.length}명</span>
+                                    </div>
+                                    ${benchActionBtnHtml}
+                                </div>
+                                ${benchItemsHtml}
+                            </div>
+                        </div>
+
+                        <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-500">${formatRelativeTime(party.createdAt)}</span>
+                            ${footerActionHtml}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderMembers() {
+            const grid = document.getElementById('registeredMembersGrid');
+            const countBadge = document.getElementById('memberCountBadge');
+            if (!grid) return;
+
+            countBadge.textContent = `${members.length}명`;
+
+            if (members.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-4">아직 등록된 선수가 없습니다.</div>`;
+                return;
+            }
+
+            grid.innerHTML = members.map(member => {
+                const positions = normalizePositions(member);
+                const isMe = myProfile && member.id === myProfile.id;
+
+                return `
+                    <button type="button" onclick="quickSwitchMember('${member.id}')" title="클릭 시 이 선수 프로필로 전환"
+                        class="text-left p-3 rounded-xl bg-pitch-900/90 border ${isMe ? 'border-[#00E676]/60 bg-[#00E676]/5' : 'border-slate-800 hover:border-slate-700'} transition cursor-pointer group flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                                <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(member.nickname)}</div>
+                                ${isMe ? '<span class="text-[10px] font-extrabold text-[#00E676] shrink-0">접속중</span>' : '<span class="text-[10px] text-slate-500 opacity-0 group-hover:opacity-100 transition shrink-0">전환</span>'}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1">
+                                ${renderPositionBadgesHtml(positions, true)}
+                            </div>
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate">${escapeHtml(member.time)}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // 6. 선수 등록 모달 & 복수 포지션 미리보기 / 계정 전환
+        // =====================================================================
+        window.updateProfilePosPreview = function() {
+            const checked = Array.from(document.querySelectorAll('input[name="profPos"]:checked')).map(c => c.value);
+            const badge = document.getElementById('profPosSummaryBadge');
+            if (!badge) return;
+
+            if (checked.length === 0) {
+                badge.textContent = '최소 1개 이상 선택해주세요';
+                badge.className = 'text-[11px] font-extrabold text-[#FF3B5C]';
+            } else if (checked.length === 3) {
+                badge.textContent = '★ 올라운더 (전 포지션 가능)';
+                badge.className = 'text-[11px] font-extrabold text-amber-300';
+            } else {
+                const names = checked.map(c => POS_CONFIG[c].name).join(' · ');
+                badge.textContent = `선택됨: ${names}`;
+                badge.className = 'text-[11px] font-extrabold text-[#00E676]';
+            }
+        };
+
+        window.openProfileModal = function(afterAction = null) {
+            pendingActionAfterProfile = afterAction;
+            const modal = document.getElementById('profileModal');
+            const titleEl = document.getElementById('profileModalTitle');
+            const logoutBtn = document.getElementById('logoutProfileBtn');
+
+            if (myProfile) {
+                titleEl.textContent = '내 선수카드 수정';
+                document.getElementById('profNickname').value = myProfile.nickname;
+                document.getElementById('profTime').value = myProfile.time;
+                const myPositions = normalizePositions(myProfile);
+                document.querySelectorAll('input[name="profPos"]').forEach(cb => {
+                    cb.checked = myPositions.includes(cb.value);
+                });
+                logoutBtn.classList.remove('hidden');
+            } else {
+                titleEl.textContent = '내 선수카드 등록';
+                document.getElementById('profileForm').reset();
+                logoutBtn.classList.add('hidden');
+            }
+
+            updateProfilePosPreview();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeProfileModal = function() {
+            const modal = document.getElementById('profileModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingActionAfterProfile = null;
+        };
+
+        window.handleProfileSubmit = async function(event) {
+            event.preventDefault();
+            const nickname = document.getElementById('profNickname').value.trim();
+            const checkedPos = POS_ORDER.filter(code =>
+                Array.from(document.querySelectorAll('input[name="profPos"]:checked')).some(cb => cb.value === code)
+            );
+            const time = document.getElementById('profTime').value.trim();
+
+            if (!nickname || !time) return;
+            if (checkedPos.length === 0) {
+                showToast('가능한 포지션을 최소 1개 이상 선택해 주세요!', 'info');
+                return;
+            }
+
+            const existing = members.find(m => m.nickname === nickname);
+            const profileId = myProfile ? myProfile.id : (existing ? existing.id : 'member-' + Date.now());
+
+            const newProfile = {
+                id: profileId,
+                nickname,
+                positions: checkedPos,
+                time,
+                updatedAt: Date.now()
+            };
+
+            saveLocalProfile(newProfile);
+
+            if (useFirestore && currentUser) {
+                await syncMyProfileToCloud(newProfile);
+            } else {
+                const idx = members.findIndex(m => m.id === profileId);
+                if (idx >= 0) members[idx] = newProfile;
+                else members.unshift(newProfile);
+            }
+
+            const nextAction = pendingActionAfterProfile;
+            closeProfileModal();
+            renderAll();
+            const posLabel = isAllRounder(checkedPos) ? '올라운더' : checkedPos.map(c => POS_CONFIG[c].name).join('/');
+            showToast(`'${nickname}' (${posLabel}) 선수카드가 저장되었습니다!`, 'success');
+
+            if (typeof nextAction === 'function') {
+                nextAction();
+            }
+        };
+
+        window.logoutCurrentProfile = function() {
+            saveLocalProfile(null);
+            closeProfileModal();
+            renderAll();
+            showToast('로그아웃되었습니다. 다른 선수카드로 등록하거나 전환할 수 있습니다.', 'info');
+        };
+
+        window.quickSwitchMember = function(memberId) {
+            const target = members.find(m => m.id === memberId);
+            if (!target) return;
+            if (myProfile && myProfile.id === target.id) {
+                openProfileModal();
+                return;
+            }
+            saveLocalProfile({
+                id: target.id,
+                nickname: target.nickname,
+                positions: normalizePositions(target),
+                time: target.time
+            });
+            renderAll();
+            showToast(`'${target.nickname}' 선수 프로필로 전환되었습니다!`, 'success');
+        };
+
+        // =====================================================================
+        // 7. 2인 · 3인 · 5인 파티 만들기 (1인 1파티 제한 적용)
+        // =====================================================================
+        window.openCreateModal = function() {
+            if (!myProfile) {
+                showToast('먼저 내 선수카드(닉네임/포지션)를 등록해 주세요!', 'info');
+                openProfileModal(() => openCreateModal());
+                return;
+            }
+
+            const existingMembership = getMyActiveMembership();
+            if (existingMembership) {
+                showToast(`이미 '${existingMembership.party.title}' 파티에 참여 중입니다. 1인 1파티만 가능합니다!`, 'info');
+                scrollToMyParty();
+                return;
+            }
+
+            const modal = document.getElementById('createModal');
+            const myPositions = normalizePositions(myProfile);
+
+            document.getElementById('createProfileNick').textContent = myProfile.nickname;
+            document.getElementById('createProfileBadges').innerHTML = renderPositionBadgesHtml(myPositions, true);
+            document.getElementById('inputTime').value = myProfile.time;
+
+            const hostChoicesContainer = document.getElementById('hostMatchPosChoices');
+            hostChoicesContainer.innerHTML = POS_ORDER.map(code => {
+                const cfg = POS_CONFIG[code];
+                const isAvailable = myPositions.includes(code);
+                const isDefaultChecked = code === myPositions[0];
+
+                if (!isAvailable) {
+                    return `
+                        <div class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border border-slate-800 bg-pitch-950/50 text-xs font-bold text-slate-600 opacity-50 cursor-not-allowed">
+                            <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+                            <span>${cfg.name}</span>
+                        </div>
+                    `;
+                }
+
+                const checkedStyle = code === 'FW'
+                    ? 'peer-checked:border-[#FF3B5C] peer-checked:bg-[#FF3B5C]/20 peer-checked:text-[#FF3B5C]'
+                    : code === 'MF'
+                        ? 'peer-checked:border-[#00E676] peer-checked:bg-[#00E676]/20 peer-checked:text-[#00E676]'
+                        : 'peer-checked:border-[#2979FF] peer-checked:bg-[#2979FF]/20 peer-checked:text-[#2979FF]';
+
+                return `
+                    <label class="cursor-pointer">
+                        <input type="radio" name="myMatchPos" value="${code}" class="peer sr-only" ${isDefaultChecked ? 'checked' : ''}>
+                        <div class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border border-slate-700 bg-pitch-950 text-xs font-bold text-slate-400 ${checkedStyle} transition">
+                            <span class="w-2.5 h-2.5 rounded-full ${cfg.dotClass}"></span>
+                            <span>${cfg.name} (${code})</span>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            updateCreatePartySlots();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeCreateModal = function() {
+            const modal = document.getElementById('createModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('inputMemo').value = '';
+        };
+
+        window.updateCreatePartySlots = function() {
+            const sizeRadio = document.querySelector('input[name="partySizeOption"]:checked');
+            const size = sizeRadio ? parseInt(sizeRadio.value, 10) : 3;
+            document.getElementById('createModalTitle').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-[#00E676]"></i><span>${size}인 파티방 만들기</span>`;
+
+            const container = document.getElementById('dynamicSlotSelectors');
+            const hint = document.getElementById('slotCountHint');
+            const neededCount = size - 1;
+            hint.textContent = `나 포함 총 ${size}인 구성 (빈 자리 ${neededCount}개)`;
+
+            let html = '';
+            const defaultPresets = ['MF', 'DF', 'FW', 'DF'];
+            for (let i = 0; i < neededCount; i++) {
+                const preset = defaultPresets[i % defaultPresets.length];
+                html += `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-pitch-950 border border-slate-800">
+                        <span class="text-xs font-bold text-slate-400">빈 자리 #${i + 1}</span>
+                        <select name="neededSlotPos" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-[#00E676]">
+                            <option value="FW" ${preset === 'FW' ? 'selected' : ''}>🔴 공격수 (FW)</option>
+                            <option value="MF" ${preset === 'MF' ? 'selected' : ''}>🟢 미드필더 (MF)</option>
+                            <option value="DF" ${preset === 'DF' ? 'selected' : ''}>🔵 수비수 (DF)</option>
+                            <option value="ANY">⚪ 포지션 무관</option>
+                        </select>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            lucide.createIcons();
+        };
+
+        window.handleCreateSubmit = async function(event) {
+            event.preventDefault();
+            if (!myProfile) return;
+
+            if (getMyActiveMembership()) {
+                showToast('이미 참여 중인 파티가 있어 새 파티를 만들 수 없습니다.', 'info');
+                closeCreateModal();
+                return;
+            }
+
+            const size = parseInt(document.querySelector('input[name="partySizeOption"]:checked').value, 10);
+            const myMatchPos = document.querySelector('input[name="myMatchPos"]:checked').value;
+            const time = document.getElementById('inputTime').value.trim();
+            const memo = document.getElementById('inputMemo').value.trim();
+
+            if (!time || !memo) return;
+
+            const slotSelects = document.querySelectorAll('select[name="neededSlotPos"]');
+            const slots = [{ pos: myMatchPos, nickname: myProfile.nickname, memberId: myProfile.id }];
+            slotSelects.forEach(sel => {
+                slots.push({ pos: sel.value, nickname: null, memberId: null });
+            });
+
+            const newParty = {
+                id: 'party-' + Date.now(),
+                size,
+                title: memo,
+                time,
+                createdAt: Date.now(),
+                hostId: myProfile.id,
+                slots,
+                bench: []
+            };
+
+            if (useFirestore && currentUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', newParty.id), newParty);
+            } else {
+                parties.unshift(newParty);
+                renderAll();
+            }
+
+            closeCreateModal();
+            setSizeFilter('ALL');
+            setPosFilter('ALL');
+            showToast(`${size}인 파티방이 개설되었습니다!`, 'success');
+        };
+
+        // =====================================================================
+        // 8. 주전 슬롯 합류 (신규 참가 + 벤치 대기자의 수동 주전 승격)
+        // =====================================================================
+        window.openJoinModal = function(partyId, preselectedSlotIndex = null) {
+            if (!myProfile) {
+                showToast('먼저 내 선수카드(닉네임/포지션)를 등록해 주세요!', 'info');
+                openProfileModal(() => openJoinModal(partyId, preselectedSlotIndex));
+                return;
+            }
+
+            const party = parties.find(p => p.id === partyId);
+            if (!party) return;
+
+            const existingMembership = getMyActiveMembership();
+            if (existingMembership && existingMembership.party.id !== partyId) {
+                showToast(`이미 다른 파티('${existingMembership.party.title}')에 참여 중입니다. 1인 1파티만 가능합니다!`, 'info');
+                scrollToMyParty();
+                return;
+            }
+
+            if ((party.slots || []).some(s => isSamePlayer(s, myProfile))) {
+                showToast('이미 이 파티의 주전 슬롯에 참여 중입니다!', 'info');
+                return;
+            }
+
+            const isFromThisBench = (party.bench || []).some(b => isSamePlayer(b, myProfile));
+
+            const emptySlots = (party.slots || [])
+                .map((slot, index) => ({ ...slot, index }))
+                .filter(slot => !slot.nickname);
+
+            if (emptySlots.length === 0) {
+                showToast('주전 정원이 마감되었습니다. 하단 [벤치 대기]를 이용해 주세요!', 'info');
+                return;
+            }
+
+            activeJoinPartyId = partyId;
+            const myPositions = normalizePositions(myProfile);
+
+            document.getElementById('joinModalTitle').innerHTML = isFromThisBench
+                ? `<i data-lucide="arrow-up-circle" class="w-5 h-5 text-amber-400"></i><span>벤치 → 주전 슬롯 합류</span>`
+                : `<i data-lucide="user-plus" class="w-5 h-5 text-[#00E676]"></i><span>파티 주전 합류하기</span>`;
+
+            document.getElementById('joinSubmitBtn').textContent = isFromThisBench ? '주전 슬롯으로 올라가기' : '바로 합류하기';
+
+            const promoNotice = document.getElementById('benchPromotionNotice');
+            if (isFromThisBench) promoNotice.classList.remove('hidden');
+            else promoNotice.classList.add('hidden');
+
+            document.getElementById('joinPartyBadge').textContent = `${party.size}인 파티`;
+            document.getElementById('joinPartyTime').textContent = party.time;
+            document.getElementById('joinPartyTitle').textContent = party.title;
+            document.getElementById('joinPlayerDisplay').innerHTML = `
+                <span class="text-sm font-extrabold text-white mr-1">${escapeHtml(myProfile.nickname)}</span>
+                ${renderPositionBadgesHtml(myPositions, true)}
+            `;
+
+            let defaultSlotIndex = emptySlots[0].index;
+            if (preselectedSlotIndex !== null) {
+                defaultSlotIndex = preselectedSlotIndex;
+            } else {
+                const matchingPosSlot = emptySlots.find(s => myPositions.includes(s.pos) || s.pos === 'ANY');
+                if (matchingPosSlot) defaultSlotIndex = matchingPosSlot.index;
+            }
+
+            const choicesContainer = document.getElementById('joinSlotChoices');
+            choicesContainer.innerHTML = emptySlots.map(slot => {
+                const cfg = POS_CONFIG[slot.pos] || POS_CONFIG.ANY;
+                const isChecked = slot.index === defaultSlotIndex;
+                const isMyPosMatch = myPositions.includes(slot.pos) || slot.pos === 'ANY';
+
+                return `
+                    <label class="cursor-pointer">
+                        <input type="radio" name="joinSlotIndex" value="${slot.index}" data-slot-pos="${slot.pos}" class="peer sr-only" ${isChecked ? 'checked' : ''} onchange="updateJoinAnyRoleVisibility()">
+                        <div class="flex items-center justify-between px-4 py-3 rounded-xl border border-slate-700 bg-pitch-950 peer-checked:border-[#00E676] peer-checked:bg-[#00E676]/10 transition">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-3 h-3 rounded-full ${cfg.dotClass}"></span>
+                                <span class="text-sm font-extrabold ${cfg.textClass}">${cfg.name}</span>
+                                ${isMyPosMatch && slot.pos !== 'ANY' ? '<span class="px-1.5 py-0.5 rounded bg-[#00E676]/15 text-[#00E676] text-[10px] font-bold">내 포지션 일치</span>' : ''}
+                            </div>
+                            <span class="text-xs font-bold text-slate-400">빈 자리 #${slot.index + 1}</span>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            const anyRoleChoices = document.getElementById('joinAnyRoleChoices');
+            anyRoleChoices.innerHTML = POS_ORDER.map(code => {
+                const cfg = POS_CONFIG[code];
+                const isAvailable = myPositions.includes(code);
+                const isDefault = code === myPositions[0];
+                if (!isAvailable) {
+                    return `
+                        <div class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl border border-slate-800 bg-pitch-950/50 text-xs font-bold text-slate-600 opacity-50 cursor-not-allowed">
+                            <span>${cfg.name}</span>
+                        </div>
+                    `;
+                }
+                return `
+                    <label class="cursor-pointer">
+                        <input type="radio" name="joinAnyChosenPos" value="${code}" class="peer sr-only" ${isDefault ? 'checked' : ''}>
+                        <div class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border border-slate-700 bg-pitch-950 text-xs font-bold text-slate-300 peer-checked:border-[#00E676] peer-checked:bg-[#00E676]/15 peer-checked:text-white transition">
+                            <span class="w-2 h-2 rounded-full ${cfg.dotClass}"></span>
+                            <span>${cfg.name}</span>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            updateJoinAnyRoleVisibility();
+            const modal = document.getElementById('joinModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.updateJoinAnyRoleVisibility = function() {
+            const selected = document.querySelector('input[name="joinSlotIndex"]:checked');
+            const wrapper = document.getElementById('joinAnyRoleWrapper');
+            if (!selected || !wrapper) return;
+
+            if (selected.dataset.slotPos === 'ANY') {
+                wrapper.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
+            }
+        };
+
+        window.closeJoinModal = function() {
+            const modal = document.getElementById('joinModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeJoinPartyId = null;
+        };
+
+        window.handleJoinSubmit = async function(event) {
+            event.preventDefault();
+            if (!activeJoinPartyId || !myProfile) return;
+
+            const slotRadio = document.querySelector('input[name="joinSlotIndex"]:checked');
+            if (!slotRadio) return;
+
+            const slotIdx = parseInt(slotRadio.value, 10);
+            const party = parties.find(p => p.id === activeJoinPartyId);
+            if (!party || !party.slots[slotIdx] || party.slots[slotIdx].nickname) return;
+
+            const existingMembership = getMyActiveMembership();
+            if (existingMembership && existingMembership.party.id !== party.id) {
+                showToast('이미 다른 파티에 참여 중입니다.', 'info');
+                closeJoinModal();
+                return;
+            }
+
+            const targetSlot = party.slots[slotIdx];
+            let assignedPos = targetSlot.pos;
+            if (targetSlot.pos === 'ANY') {
+                const chosen = document.querySelector('input[name="joinAnyChosenPos"]:checked');
+                assignedPos = chosen ? chosen.value : normalizePositions(myProfile)[0];
+            }
+
+            const updatedSlots = party.slots.map((s, idx) =>
+                idx === slotIdx
+                    ? { ...s, nickname: myProfile.nickname, memberId: myProfile.id, assignedPos }
+                    : s
+            );
+
+            // 만약 이 방의 벤치 대기열에 있었다면 벤치 목록에서 제거
+            const wasOnBench = (party.bench || []).some(b => isSamePlayer(b, myProfile));
+            const updatedBench = (party.bench || []).filter(b => !isSamePlayer(b, myProfile));
+
+            if (useFirestore && currentUser) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', party.id), {
+                    slots: updatedSlots,
+                    bench: updatedBench
+                });
+            } else {
+                party.slots = updatedSlots;
+                party.bench = updatedBench;
+                renderAll();
+            }
+
+            closeJoinModal();
+            showToast(
+                wasOnBench
+                    ? `'${myProfile.nickname}'님이 벤치에서 주전 슬롯으로 합류했습니다!`
+                    : `'${myProfile.nickname}'님이 파티에 합류했습니다!`,
+                'success'
+            );
+        };
+
+        // =====================================================================
+        // 9. 벤치(대기열) 등록 / 취소 & 파티 나가기 / 방장 관리 (자동 승격 없음)
+        // =====================================================================
+        window.joinBench = async function(partyId) {
+            if (!myProfile) {
+                showToast('먼저 내 선수카드(닉네임/포지션)를 등록해 주세요!', 'info');
+                openProfileModal(() => joinBench(partyId));
+                return;
+            }
+
+            const existingMembership = getMyActiveMembership();
+            if (existingMembership) {
+                showToast(`이미 '${existingMembership.party.title}' 파티에 참여 중입니다. 1인 1파티만 가능합니다!`, 'info');
+                scrollToMyParty();
+                return;
+            }
+
+            const party = parties.find(p => p.id === partyId);
+            if (!party) return;
+
+            const currentBench = Array.isArray(party.bench) ? party.bench : [];
+            if (currentBench.some(b => isSamePlayer(b, myProfile))) {
+                showToast('이미 이 방의 벤치에 대기 중입니다.', 'info');
+                return;
+            }
+
+            const updatedBench = [
+                ...currentBench,
+                {
+                    memberId: myProfile.id,
+                    nickname: myProfile.nickname,
+                    positions: normalizePositions(myProfile),
+                    joinedAt: Date.now()
+                }
+            ];
+
+            if (useFirestore && currentUser) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', party.id), {
+                    bench: updatedBench
+                });
+            } else {
+                party.bench = updatedBench;
+                renderAll();
+            }
+
+            showToast(`'${party.title}' 벤치 대기열 #${updatedBench.length}번으로 등록되었습니다!`, 'success');
+        };
+
+        window.leaveBench = async function(partyId) {
+            if (!myProfile) return;
+            const party = parties.find(p => p.id === partyId);
+            if (!party) return;
+
+            const updatedBench = (party.bench || []).filter(b => !isSamePlayer(b, myProfile));
+
+            if (useFirestore && currentUser) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', party.id), {
+                    bench: updatedBench
+                });
+            } else {
+                party.bench = updatedBench;
+                renderAll();
+            }
+
+            showToast('벤치 대기를 취소했습니다.', 'info');
+        };
+
+        // 주전 나가기: 벤치 자동 승격 없이 슬롯만 비워둠 (시간 되는 대기자가 직접 클릭해서 올라감)
+        window.leaveParty = async function(partyId) {
+            if (!myProfile) return;
+            const party = parties.find(p => p.id === partyId);
+            if (!party) return;
+
+            const updatedSlots = party.slots.map(s =>
+                isSamePlayer(s, myProfile)
+                    ? { pos: s.pos, nickname: null, memberId: null }
+                    : s
+            );
+
+            if (useFirestore && currentUser) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', party.id), {
+                    slots: updatedSlots
+                });
+            } else {
+                party.slots = updatedSlots;
+                renderAll();
+            }
+            showToast('파티에서 나왔습니다. 빈 자리는 대기자가 직접 선택해 합류할 수 있습니다.', 'info');
+        };
+
+        window.kickStarter = async function(partyId, slotIndex) {
+            const party = parties.find(p => p.id === partyId);
+            if (!party || !party.slots[slotIndex]) return;
+
+            const kickedName = party.slots[slotIndex].nickname;
+            const updatedSlots = party.slots.map((s, idx) =>
+                idx === slotIndex ? { pos: s.pos, nickname: null, memberId: null } : s
+            );
+
+            if (useFirestore && currentUser) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', party.id), {
+                    slots: updatedSlots
+                });
+            } else {
+                party.slots = updatedSlots;
+                renderAll();
+            }
+            showToast(`'${kickedName}'님의 슬롯을 비웠습니다.`, 'info');
+        };
+
+        window.kickBench = async function(partyId, benchIndex) {
+            const party = parties.find(p => p.id === partyId);
+            if (!party || !Array.isArray(party.bench) || !party.bench[benchIndex]) return;
+
+            const kickedName = party.bench[benchIndex].nickname;
+            const updatedBench = party.bench.filter((_, idx) => idx !== benchIndex);
+
+            if (useFirestore && currentUser) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', party.id), {
+                    bench: updatedBench
+                });
+            } else {
+                party.bench = updatedBench;
+                renderAll();
+            }
+            showToast(`'${kickedName}'님을 벤치 대기열에서 제외했습니다.`, 'info');
+        };
+
+        window.deleteParty = async function(partyId) {
+            if (useFirestore && currentUser) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'parties', partyId));
+            } else {
+                parties = parties.filter(p => p.id !== partyId);
+                renderAll();
+            }
+            showToast('파티방이 마감(삭제)되었습니다.', 'info');
+        };
+
+        window.scrollToMyParty = function() {
+            const membership = getMyActiveMembership();
+            if (!membership) return;
+            setSizeFilter('ALL');
+            setPosFilter('ALL');
+            setTimeout(() => {
+                const el = document.getElementById(`party-card-${membership.party.id}`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 60);
+        };
+
+        // =====================================================================
+        // 10. 필터 및 유틸리티 함수
+        // =====================================================================
+        window.setSizeFilter = function(size) {
+            currentSizeFilter = size;
+            document.querySelectorAll('.size-filter-btn').forEach(btn => {
+                btn.className = btn.dataset.size === size
+                    ? 'size-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white transition cursor-pointer'
+                    : 'size-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+            });
+            renderParties();
+            lucide.createIcons();
+        };
+
+        window.setPosFilter = function(pos) {
+            currentPosFilter = pos;
+            document.querySelectorAll('.pos-filter-btn').forEach(btn => {
+                const isSelected = btn.dataset.pos === pos;
+                if (isSelected) {
+                    if (pos === 'FW') btn.className = 'pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#FF3B5C]/25 text-[#FF3B5C] border border-[#FF3B5C]/40 transition cursor-pointer';
+                    else if (pos === 'MF') btn.className = 'pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#00E676]/25 text-[#00E676] border border-[#00E676]/40 transition cursor-pointer';
+                    else if (pos === 'DF') btn.className = 'pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#2979FF]/25 text-[#2979FF] border border-[#2979FF]/40 transition cursor-pointer';
+                    else btn.className = 'pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white transition cursor-pointer';
+                } else {
+                    if (btn.dataset.pos === 'FW') btn.className = 'pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#FF3B5C] hover:bg-[#FF3B5C]/10 transition cursor-pointer';
+                    else if (btn.dataset.pos === 'MF') btn.className = 'pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#00E676] hover:bg-[#00E676]/10 transition cursor-pointer';
+                    else if (btn.dataset.pos === 'DF') btn.className = 'pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#2979FF] hover:bg-[#2979FF]/10 transition cursor-pointer';
+                    else btn.className = 'pos-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+                }
+            });
+            renderAll();
+        };
+
+        function formatRelativeTime(timestamp) {
+            if (!timestamp) return '방금 전';
+            const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+            if (diffSec < 60) return '방금 전';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin}분 전`;
+            const diffHour = Math.floor(diffMin / 60);
+            if (diffHour < 24) return `${diffHour}시간 전`;
+            return `${Math.floor(diffHour / 24)}일 전`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const borderColor = type === 'success' ? 'border-[#00E676]/60' : 'border-slate-600';
+            const iconColor = type === 'success' ? 'text-[#00E676]' : 'text-amber-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-pitch-900/95 border ${borderColor} text-white text-xs sm:text-sm font-bold shadow-2xl backdrop-blur-md transition-all duration-300`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle-2' : 'info'}" class="w-4 h-4 ${iconColor} shrink-0"></i>
+                <span>${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
