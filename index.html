@@ -13,10 +13,10 @@
       --text: #f3f6fc;
       --muted: #93a1bd;
       --accent: #00d2ff;
-      --fw: #ff3b5c; /* 공격수 빨강 */
-      --mf: #00e676; /* 미드필더 초록 */
-      --df: #2979ff; /* 수비수 파랑 */
-      --all: #ffb300; /* 올라운더 */
+      --fw: #ff3b5c;
+      --mf: #00e676;
+      --df: #2979ff;
+      --all: #ffb300;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -86,12 +86,11 @@
     .tag-df { background: rgba(41,121,255,0.2); color: #9ec2ff; border: 1px solid rgba(41,121,255,0.45); }
     .tag-all { background: rgba(255,179,0,0.2); color: #ffd166; border: 1px solid rgba(255,179,0,0.5); }
 
-    /* 팀 소속 배지 */
     .team-badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
       background: rgba(0, 210, 255, 0.16);
       color: #6ce5ff;
@@ -104,8 +103,44 @@
       color: #ffd166;
       border-color: rgba(255, 179, 0, 0.4);
     }
+    .team-badge.unassigned {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border-color: var(--border);
+    }
 
-    /* 선수 목록 내부 스크롤 박스 (무한 스크롤 방지) */
+    /* 내 전용 등록 카드 */
+    .my-card-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0,210,255,0.11), rgba(0,230,118,0.06));
+      border: 1px solid rgba(0,210,255,0.38);
+    }
+    .my-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .my-card-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+    }
+    .my-stat-item {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .my-stat-label { color: var(--muted); font-size: 0.74rem; display: block; margin-bottom: 2px; }
+
+    /* 전체 등록선수 확인 영역 */
     .player-search-bar { display: flex; gap: 8px; margin-bottom: 10px; }
     .player-search-bar input { padding: 8px 12px; font-size: 0.88rem; }
     .player-list-scroll {
@@ -122,6 +157,7 @@
     }
     .player-chip.attending { border-color: rgba(0,210,255,0.42); background: rgba(0,210,255,0.06); }
     .player-chip.assigned { border-color: rgba(0,210,255,0.7); background: rgba(0,210,255,0.12); }
+    .player-chip.is-mine { box-shadow: inset 0 0 0 1px rgba(0,230,118,0.55); }
     .player-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
     .player-name { font-weight: 700; font-size: 0.9rem; }
 
@@ -132,6 +168,7 @@
     .team-box h4 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .team-summary { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
     .team-member { padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,0.24); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+    .team-member.mine-highlight { background: rgba(0, 230, 118, 0.14); border: 1px solid rgba(0, 230, 118, 0.45); font-weight: 700; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn.active { background: var(--accent); color: #07111e; border-color: transparent; }
@@ -246,7 +283,7 @@
     <header>
       <div class="title-wrap">
         <h1>프리스타일풋볼2 · 5인 친선전</h1>
-        <p>선수 등록 · 공·미·수 균형 팀 배정 · 리그전 순위표 · 토너먼트 대진표</p>
+        <p>선수 등록 · 내 배정 현황 확인 · 공·미·수 균형 팀 배정 · 리그전/토너먼트</p>
       </div>
       <div class="header-actions">
         <span id="dbStatusBadge" class="badge-status">실시간 서버 연결 중...</span>
@@ -268,13 +305,17 @@
         <button class="primary" onclick="assignTeams()">5인 팀 자동 배정 실행</button>
         <button class="success" onclick="copyTeamsText()">카톡 공유용 팀 명단 복사</button>
       </div>
-      <p class="hint">포지션 균형 우선 선택 시 공격수·미드필더·수비수·올라운더가 각 팀에 골고루 1명씩 돌아가며 배정됩니다.</p>
+      <p class="hint">방장 모드에서는 전체 등록선수 카드에서 개별 수정·참여 토글·삭제가 가능합니다.</p>
     </div>
 
     <div class="grid-2">
-      <!-- 선수 등록 -->
+      <!-- 1. 내 선수 등록 & 내 등록 카드 -->
       <div class="card" style="margin-bottom:0;">
-        <div class="card-title">선수 등록 / 정보 수정</div>
+        <div class="card-title">
+          <span>내 선수 등록 / 내 카드 관리</span>
+          <span id="editingBadge" style="display:none;" class="team-badge reserve">방장 수정 중</span>
+        </div>
+
         <label for="playerName">닉네임</label>
         <input id="playerName" type="text" placeholder="인게임 또는 카톡 닉네임 입력" />
 
@@ -286,23 +327,27 @@
         </div>
 
         <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="primary" onclick="savePlayer()">선수 등록 / 저장</button>
+          <button class="primary" onclick="savePlayer()">내 선수 등록 / 저장</button>
+          <button onclick="claimMyCardByNickname()">내 닉네임 카드 불러오기</button>
           <button onclick="clearForm()">입력 초기화</button>
         </div>
-        <p class="hint">등록된 선수를 클릭하면 닉네임·포지션을 수정하거나 친선전 참여 여부를 바꿀 수 있습니다.</p>
+
+        <!-- 등록 후 보이는 내 전용 카드 -->
+        <div id="myRegisteredCard" class="my-card-box"></div>
       </div>
 
-      <!-- 친선전 참가 인원 현황 (고정 높이 스크롤 + 검색 + 팀 배정 표시) -->
+      <!-- 2. 전체 등록선수 확인 영역 -->
       <div class="card" style="margin-bottom:0;">
         <div class="card-title">
-          <span>등록 선수 &amp; 친선전 참가 (<span id="attendCount">0</span>명 참여 / 총 <span id="totalCount">0</span>명)</span>
+          <span>전체 등록선수 확인 (<span id="attendCount">0</span>명 참여 / 총 <span id="totalCount">0</span>명)</span>
         </div>
         <div class="player-search-bar">
-          <input id="playerSearchInput" type="text" placeholder="닉네임 빠른 검색..." oninput="renderAll()" />
+          <input id="playerSearchInput" type="text" placeholder="전체 등록선수 닉네임 검색..." oninput="renderAll()" />
         </div>
         <div class="player-list-scroll">
           <div id="playerList" class="player-list"></div>
         </div>
+        <p class="hint">일반 모드에서는 다른 선수 카드를 눌러 수정할 수 없습니다. 내 닉네임으로 등록하면 왼쪽 <strong>내 카드</strong>에서 실시간 배정 결과를 확인하세요.</p>
       </div>
     </div>
 
@@ -371,15 +416,34 @@
     };
 
     const ADMIN_PASSCODE = "6694";
-    const STORAGE_KEY = "fsf2_friendly_v3";
+    const STORAGE_KEY = "fsf2_friendly_v4";
+    const MY_PLAYER_KEY = "fsf2_my_player_id_v4";
     const DOC_PATH = ["fsf2_friendly_room", "main_state"];
 
     let isAdmin = false;
     let selectedPositions = [];
+    let editingPlayerId = null; // 방장 모드에서 특정 선수 수정할 때만 사용
+    let myPlayerId = loadMyPlayerId();
     let state = loadLocalState();
     let db = null;
     let docRef = null;
     let isRemoteReady = false;
+
+    function loadMyPlayerId() {
+      try {
+        return localStorage.getItem(MY_PLAYER_KEY) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveMyPlayerId(id) {
+      myPlayerId = id;
+      try {
+        if (id) localStorage.setItem(MY_PLAYER_KEY, id);
+        else localStorage.removeItem(MY_PLAYER_KEY);
+      } catch (e) {}
+    }
 
     function loadLocalState() {
       try {
@@ -398,6 +462,11 @@
         leagueMatches: Array.isArray(raw?.leagueMatches) ? raw.leagueMatches : [],
         tournamentRounds: Array.isArray(raw?.tournamentRounds) ? raw.tournamentRounds : []
       };
+    }
+
+    function getMyPlayer() {
+      if (!myPlayerId) return null;
+      return state.players.find(p => p.id === myPlayerId) || null;
     }
 
     function setStatusBadge(text, isLive = false) {
@@ -458,6 +527,8 @@
     window.toggleAdminMode = function () {
       if (isAdmin) {
         isAdmin = false;
+        editingPlayerId = null;
+        clearForm();
         updateAdminUI();
         renderAll();
         return;
@@ -518,9 +589,8 @@
       return positions.map(p => map[p] || "").join("");
     }
 
-    // 선수 ID 또는 닉네임 기준으로 현재 배정된 팀 이름 찾기
     function getPlayerAssignedTeam(player) {
-      if (!Array.isArray(state.teams) || state.teams.length === 0) return null;
+      if (!player || !Array.isArray(state.teams) || state.teams.length === 0) return null;
       for (const t of state.teams) {
         if (!Array.isArray(t.members)) continue;
         const found = t.members.some(m => (player.id && m.id === player.id) || m.name === player.name);
@@ -533,7 +603,6 @@
       return null;
     }
 
-    // 팀 포지션 구성 요약(예: 공2·미1·수2)
     function getTeamRoleSummary(members) {
       if (!Array.isArray(members) || members.length === 0) return "";
       let fw = 0, mf = 0, df = 0, all = 0;
@@ -565,47 +634,152 @@
         alert("가능한 포지션을 최소 1개 이상 선택해 주세요.");
         return;
       }
-      const existing = state.players.find(p => p.name === name);
-      if (existing) {
-        existing.positions = [...selectedPositions];
-        existing.attending = true;
-      } else {
-        state.players.push({
-          id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          name,
-          positions: [...selectedPositions],
-          attending: true
-        });
+
+      // 1) 방장 모드에서 특정 선수 카드를 선택해 수정 중인 경우
+      if (isAdmin && editingPlayerId) {
+        const target = state.players.find(p => p.id === editingPlayerId);
+        if (target) {
+          const dupName = state.players.find(p => p.id !== target.id && p.name === name);
+          if (dupName) {
+            alert("이미 같은 닉네임의 선수가 등록되어 있습니다.");
+            return;
+          }
+          target.name = name;
+          target.positions = [...selectedPositions];
+          editingPlayerId = null;
+          saveState();
+          clearForm();
+          return;
+        }
+      }
+
+      // 2) 일반 사용자(또는 방장 신규/내 카드 등록)
+      const mine = getMyPlayer();
+      if (mine && !isAdmin) {
+        // 이미 내 카드를 가진 일반 사용자는 본인 카드만 수정 가능 (다른 사람 닉네임으로 덮어쓰기 방지)
+        const dupOther = state.players.find(p => p.id !== mine.id && p.name === name);
+        if (dupOther) {
+          alert("다른 분이 이미 등록한 닉네임입니다. 본인 닉네임을 입력해 주세요.");
+          return;
+        }
+        mine.name = name;
+        mine.positions = [...selectedPositions];
+        mine.attending = true;
+        saveMyPlayerId(mine.id);
+        saveState();
+        clearForm();
+        return;
+      }
+
+      // 같은 닉네임이 이미 존재하는 경우
+      const existingByName = state.players.find(p => p.name === name);
+      if (existingByName) {
+        if (!isAdmin) {
+          // 내 카드가 없는 상태에서 기존 닉네임을 입력하면 내 카드로 연결 및 포지션 갱신
+          existingByName.positions = [...selectedPositions];
+          existingByName.attending = true;
+          saveMyPlayerId(existingByName.id);
+          saveState();
+          clearForm();
+          return;
+        } else {
+          existingByName.positions = [...selectedPositions];
+          existingByName.attending = true;
+          saveState();
+          clearForm();
+          return;
+        }
+      }
+
+      // 완전 신규 선수 등록
+      const newPlayer = {
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        positions: [...selectedPositions],
+        attending: true
+      };
+      state.players.push(newPlayer);
+      if (!isAdmin || !myPlayerId) {
+        saveMyPlayerId(newPlayer.id);
       }
       saveState();
       clearForm();
     };
 
+    window.claimMyCardByNickname = function () {
+      const name = document.getElementById("playerName").value.trim();
+      if (!name) {
+        alert("불러올 내 닉네임을 입력창에 먼저 적어 주세요.");
+        return;
+      }
+      const found = state.players.find(p => p.name === name);
+      if (!found) {
+        alert("해당 닉네임으로 등록된 선수를 찾을 수 없습니다.");
+        return;
+      }
+      saveMyPlayerId(found.id);
+      renderAll();
+    };
+
+    window.unlinkMyCard = function () {
+      saveMyPlayerId(null);
+      renderAll();
+    };
+
+    window.loadMyCardToForm = function () {
+      const mine = getMyPlayer();
+      if (!mine) return;
+      editingPlayerId = null;
+      document.getElementById("playerName").value = mine.name;
+      selectedPositions = [...(mine.positions || [])];
+      renderPosButtons();
+      renderAll();
+    };
+
     window.clearForm = function () {
+      editingPlayerId = null;
       document.getElementById("playerName").value = "";
       selectedPositions = [];
       renderPosButtons();
+      renderAll();
     };
 
     window.toggleAttendance = function (id) {
       const p = state.players.find(x => x.id === id);
       if (!p) return;
+      // 일반 모드는 본인 카드만 참여여부 변경 가능
+      if (!isAdmin && p.id !== myPlayerId) {
+        alert("일반 모드에서는 다른 선수의 참여 여부를 변경할 수 없습니다.");
+        return;
+      }
       p.attending = !p.attending;
       saveState();
     };
 
-    window.editPlayer = function (id) {
+    // 전체 등록선수 카드 클릭 시: 방장 모드만 개별 수정 허용, 일반 모드는 타인 카드 수정 차단
+    window.onPlayerCardClick = function (id) {
+      if (!isAdmin) {
+        if (id === myPlayerId) {
+          loadMyCardToForm();
+        }
+        return;
+      }
       const p = state.players.find(x => x.id === id);
       if (!p) return;
+      editingPlayerId = p.id;
       document.getElementById("playerName").value = p.name;
       selectedPositions = [...(p.positions || [])];
       renderPosButtons();
+      renderAll();
     };
 
     window.deletePlayer = function (id) {
       if (!isAdmin) {
         alert("선수 삭제는 방장 모드에서만 가능합니다.");
         return;
+      }
+      if (id === myPlayerId) {
+        saveMyPlayerId(null);
       }
       state.players = state.players.filter(x => x.id !== id);
       saveState();
@@ -856,10 +1030,70 @@
       saveState();
     };
 
+    function renderMyCard() {
+      const box = document.getElementById("myRegisteredCard");
+      const editBadge = document.getElementById("editingBadge");
+      editBadge.style.display = (isAdmin && editingPlayerId) ? "inline-block" : "none";
+
+      const mine = getMyPlayer();
+      if (!mine) {
+        box.innerHTML = `
+          <div class="my-card-header">
+            <strong style="font-size:0.95rem; color:var(--accent);">내 등록 카드</strong>
+            <span class="hint" style="margin:0;">미등록 상태</span>
+          </div>
+          <p class="hint" style="margin-top:0;">
+            위에서 닉네임과 포지션을 등록하면 <strong>내 카드</strong>가 생성되고, 팀 배정 시 소속 팀과 포지션이 실시간으로 표시됩니다. (이미 등록했다면 닉네임 입력 후 <strong>내 닉네임 카드 불러오기</strong> 클릭)
+          </p>
+        `;
+        return;
+      }
+
+      const assignedTeam = getPlayerAssignedTeam(mine);
+      const teamText = assignedTeam
+        ? (assignedTeam === "대기" ? "대기/여분 인원" : `${assignedTeam} 배정 완료`)
+        : "팀 배정 대기중";
+      const badgeClass = assignedTeam
+        ? (assignedTeam === "대기" ? "team-badge reserve" : "team-badge")
+        : "team-badge unassigned";
+
+      box.innerHTML = `
+        <div class="my-card-header">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong style="font-size:1rem;">내 카드: ${mine.name}</strong>
+            <span class="${badgeClass}">${teamText}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button style="padding:5px 9px; font-size:0.76rem;" onclick="loadMyCardToForm()">내 정보 수정</button>
+            <button style="padding:5px 9px; font-size:0.76rem;" class="${mine.attending ? "success" : ""}" onclick="toggleAttendance('${mine.id}')">
+              ${mine.attending ? "참여중" : "불참중"}
+            </button>
+            <button style="padding:5px 9px; font-size:0.76rem;" onclick="unlinkMyCard()">연결 해제</button>
+          </div>
+        </div>
+        <div class="my-card-status-grid">
+          <div class="my-stat-item">
+            <span class="my-stat-label">내 포지션</span>
+            <div>${renderPosBadges(mine.positions)}</div>
+          </div>
+          <div class="my-stat-item">
+            <span class="my-stat-label">실시간 팀 배정</span>
+            <strong style="color:${assignedTeam && assignedTeam !== "대기" ? "#6ce5ff" : "var(--text)"};">${teamText}</strong>
+          </div>
+          <div class="my-stat-item">
+            <span class="my-stat-label">참여 상태</span>
+            <strong>${mine.attending ? "친선전 참여" : "불참"}</strong>
+          </div>
+        </div>
+      `;
+    }
+
     window.renderAll = function () {
       const attending = state.players.filter(p => p.attending);
       document.getElementById("attendCount").textContent = attending.length;
       document.getElementById("totalCount").textContent = state.players.length;
+
+      renderMyCard();
 
       const keyword = (document.getElementById("playerSearchInput")?.value || "").trim().toLowerCase();
       const filteredPlayers = [...state.players]
@@ -868,28 +1102,35 @@
 
       const listEl = document.getElementById("playerList");
       if (filteredPlayers.length === 0) {
-        listEl.innerHTML = '<p class="hint">표시할 선수가 없습니다.</p>';
+        listEl.innerHTML = '<p class="hint">표시할 등록선수가 없습니다.</p>';
       } else {
         listEl.innerHTML = filteredPlayers.map(p => {
+          const isMine = p.id === myPlayerId;
           const assignedTeam = getPlayerAssignedTeam(p);
-          const chipClass = assignedTeam && assignedTeam !== "대기"
-            ? "player-chip assigned"
-            : (p.attending ? "player-chip attending" : "player-chip");
+          const classes = ["player-chip"];
+          if (p.attending) classes.push("attending");
+          if (assignedTeam && assignedTeam !== "대기") classes.push("assigned");
+          if (isMine) classes.push("is-mine");
+
           const teamBadgeHtml = assignedTeam
             ? `<span class="team-badge ${assignedTeam === "대기" ? "reserve" : ""}">${assignedTeam === "대기" ? "대기" : assignedTeam + " 배정"}</span>`
             : "";
 
+          const canToggleAttend = isAdmin || isMine;
+          const cardClickable = isAdmin || isMine;
+
           return `
-            <div class="${chipClass}">
-              <div onclick="editPlayer('${p.id}')" style="cursor:pointer; flex:1; min-width:0;">
+            <div class="${classes.join(" ")}">
+              <div onclick="onPlayerCardClick('${p.id}')" style="cursor:${cardClickable ? "pointer" : "default"}; flex:1; min-width:0;">
                 <div class="player-name-row">
                   <span class="player-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</span>
+                  ${isMine ? '<span class="team-badge" style="background:rgba(0,230,118,0.16); color:#8affc7; border-color:rgba(0,230,118,0.45);">나</span>' : ""}
                   ${teamBadgeHtml}
                 </div>
                 <div style="margin-top:3px;">${renderPosBadges(p.positions)}</div>
               </div>
               <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
-                <button style="padding:4px 8px; font-size:0.74rem;" class="${p.attending ? "success" : ""}" onclick="toggleAttendance('${p.id}')">
+                <button style="padding:4px 8px; font-size:0.74rem; opacity:${canToggleAttend ? "1" : "0.65"};" class="${p.attending ? "success" : ""}" onclick="toggleAttendance('${p.id}')">
                   ${p.attending ? "참여중" : "불참"}
                 </button>
                 ${isAdmin ? `<button style="padding:3px 7px; font-size:0.7rem;" class="danger" onclick="deletePlayer('${p.id}')">삭제</button>` : ""}
@@ -911,12 +1152,15 @@
               <span>${t.name} (5인)</span>
               <span class="team-summary">${getTeamRoleSummary(t.members)}</span>
             </h4>
-            ${t.members.map(m => `
-              <div class="team-member">
-                <span>${m.name}</span>
-                <span>${renderPosBadges(m.positions)}</span>
-              </div>
-            `).join("")}
+            ${t.members.map(m => {
+              const isMine = m.id === myPlayerId;
+              return `
+                <div class="team-member ${isMine ? "mine-highlight" : ""}">
+                  <span>${m.name}${isMine ? " (나)" : ""}</span>
+                  <span>${renderPosBadges(m.positions)}</span>
+                </div>
+              `;
+            }).join("")}
           </div>
         `).join("");
         subInfo.textContent = state.reservePlayers && state.reservePlayers.length > 0
