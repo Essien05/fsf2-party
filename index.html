@@ -84,8 +84,10 @@
     button:hover { transform: translateY(-1px); background: #22304e; }
     button.primary { background: linear-gradient(135deg, #00b4db, #0083b0); border: none; color: #fff; }
     button.gold { background: linear-gradient(135deg, #ffb300, #f57c00); border: none; color: #111; font-weight: 800; }
-    button.danger { background: rgba(255, 59, 92, 0.18); border-color: rgba(255, 59, 92, 0.45); color: #ff8fa3; }
-    button.success { background: rgba(0, 230, 118, 0.18); border-color: rgba(0, 230, 118, 0.45); color: #7ef9bd; }
+    button.danger { background: rgba(255, 59, 92, 0.2); border-color: rgba(255, 59, 92, 0.55); color: #ff9eb0; }
+    button.danger:hover { background: rgba(255, 59, 92, 0.32); }
+    button.success { background: rgba(0, 230, 118, 0.2); border-color: rgba(0, 230, 118, 0.55); color: #8affc7; }
+    button.success:hover { background: rgba(0, 230, 118, 0.32); }
     button.admin-active { background: #ffb300; color: #111; border: none; }
 
     .card {
@@ -217,9 +219,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .my-card-actions {
+      display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      align-items: center;
+    }
+    .my-card-action-btn {
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      border-radius: 10px;
     }
     .my-card-split {
       display: grid;
@@ -301,6 +315,97 @@
       gap: 5px;
       flex-wrap: wrap;
       justify-content: flex-end;
+    }
+
+    /* 방장 모드 전용 전체 선수 등록 현황 (읽기/확인 전용) */
+    .admin-roster-card {
+      border-color: rgba(255, 179, 0, 0.35);
+    }
+    .admin-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .admin-summary-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .admin-summary-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(9, 13, 22, 0.62);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .admin-summary-label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .admin-summary-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .roster-grid::-webkit-scrollbar { width: 6px; }
+    .roster-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 999px; }
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+    .roster-item.is-absent {
+      opacity: 0.78;
+      border-color: rgba(255, 59, 92, 0.28);
+    }
+    .roster-item-info {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .roster-item-name {
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 3px;
+    }
+    .roster-state-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .roster-state-pill.attending {
+      background: rgba(0, 230, 118, 0.16);
+      color: #8affc7;
+      border: 1px solid rgba(0, 230, 118, 0.45);
+    }
+    .roster-state-pill.absent {
+      background: rgba(255, 59, 92, 0.16);
+      color: #ff9eb0;
+      border: 1px solid rgba(255, 59, 92, 0.45);
     }
 
     .title-detail-btn {
@@ -734,10 +839,33 @@
       </p>
     </div>
 
+    <!-- 방장 모드 전용: 전체 선수 등록 현황 (참여/불참 실시간 확인 전용) -->
+    <div id="adminRosterCard" class="card admin-roster-card" style="display:none;">
+      <div class="card-title collapsible-header" onclick="toggleSectionCollapse('adminRoster')">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>👥 전체 선수 등록 현황</span>
+        </div>
+        <button type="button" id="adminRosterCollapseBtn" class="collapse-toggle-btn">접기 ▴</button>
+      </div>
+
+      <div id="adminRosterCollapsibleBody" class="collapsible-body">
+        <div id="adminRosterSummaryStrip" class="admin-summary-strip"></div>
+        <div class="filter-tabs" id="adminRosterFilterTabs">
+          <button type="button" class="filter-tab-btn active" onclick="setAdminRosterFilter('all')">전체</button>
+          <button type="button" class="filter-tab-btn" onclick="setAdminRosterFilter('attending')">참여중</button>
+          <button type="button" class="filter-tab-btn" onclick="setAdminRosterFilter('absent')">불참중</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <input id="adminRosterSearchInput" type="text" placeholder="등록 선수 닉네임 검색..." oninput="renderAdminRosterSection()" />
+        </div>
+        <div id="adminRosterList" class="roster-grid"></div>
+      </div>
+    </div>
+
     <!-- 1. 내 선수 등록 & 내 카드 관리 -->
     <div class="card">
       <div class="card-title">
-        <span>내 선수 등록 / 내 카드 관리 (<span id="attendCount">0</span>명 참여 중)</span>
+        <span>내 선수 등록 / 내 카드 관리</span>
       </div>
 
       <label for="playerName">닉네임</label>
@@ -875,8 +1003,8 @@
     };
 
     const ADMIN_PASSCODE = "6694";
-    const STORAGE_KEY = "fsf2_friendly_v26";
-    const MY_PLAYER_KEY = "fsf2_my_player_id_v26";
+    const STORAGE_KEY = "fsf2_friendly_v28";
+    const MY_PLAYER_KEY = "fsf2_my_player_id_v28";
     const DOC_PATH = ["fsf2_friendly_room", "main_state"];
 
     const CLUB_NAME_POOL_PRIMARY = [
@@ -911,6 +1039,8 @@
     let recordSortMode = "entries_desc";
     let isRecordsExpanded = false;
     let isHofExpanded = false;
+    let isAdminRosterExpanded = true;
+    let adminRosterFilterMode = "all";
     let hofFilterMode = "all";
     const expandedTitlePlayers = new Set();
 
@@ -1148,11 +1278,20 @@
         isRecordsExpanded = !isRecordsExpanded;
       } else if (sectionKey === "hof") {
         isHofExpanded = !isHofExpanded;
+      } else if (sectionKey === "adminRoster") {
+        isAdminRosterExpanded = !isAdminRosterExpanded;
       }
       applySectionCollapseUI();
     };
 
     function applySectionCollapseUI() {
+      const rosterBody = document.getElementById("adminRosterCollapsibleBody");
+      const rosterBtn = document.getElementById("adminRosterCollapseBtn");
+      if (rosterBody && rosterBtn) {
+        rosterBody.style.display = isAdminRosterExpanded ? "block" : "none";
+        rosterBtn.textContent = isAdminRosterExpanded ? "접기 ▴" : "펼치기 ▾";
+      }
+
       const recBody = document.getElementById("recordsCollapsibleBody");
       const recBtn = document.getElementById("recordsCollapseBtn");
       if (recBody && recBtn) {
@@ -1166,6 +1305,89 @@
         hofBody.style.display = isHofExpanded ? "block" : "none";
         hofBtn.textContent = isHofExpanded ? "접기 ▴" : "펼치기 ▾";
       }
+    }
+
+    window.setAdminRosterFilter = function (mode) {
+      adminRosterFilterMode = mode;
+      const tabNames = ["all", "attending", "absent"];
+      const btns = document.querySelectorAll("#adminRosterFilterTabs .filter-tab-btn");
+      btns.forEach((btn, idx) => {
+        btn.classList.toggle("active", tabNames[idx] === mode);
+      });
+      renderAdminRosterSection();
+    };
+
+    function renderAdminRosterSection() {
+      const cardEl = document.getElementById("adminRosterCard");
+      if (!cardEl) return;
+      if (!isAdmin) {
+        cardEl.style.display = "none";
+        return;
+      }
+      cardEl.style.display = "block";
+
+      const total = state.players.length;
+      const attendingCnt = state.players.filter(p => p.attending).length;
+      const absentCnt = total - attendingCnt;
+      const teamEstimate = Math.floor(attendingCnt / 5);
+
+      const stripEl = document.getElementById("adminRosterSummaryStrip");
+      if (stripEl) {
+        stripEl.innerHTML = `
+          <div class="admin-summary-box">
+            <span class="admin-summary-label">전체 등록</span>
+            <strong class="admin-summary-val" style="color:var(--text);">${total}명</strong>
+          </div>
+          <div class="admin-summary-box">
+            <span class="admin-summary-label">참여중</span>
+            <strong class="admin-summary-val" style="color:#8affc7;">${attendingCnt}명</strong>
+          </div>
+          <div class="admin-summary-box">
+            <span class="admin-summary-label">불참중</span>
+            <strong class="admin-summary-val" style="color:#ff9eb0;">${absentCnt}명</strong>
+          </div>
+          <div class="admin-summary-box">
+            <span class="admin-summary-label">예상 5인 팀</span>
+            <strong class="admin-summary-val" style="color:var(--accent);">${teamEstimate}팀</strong>
+          </div>
+        `;
+      }
+
+      const listEl = document.getElementById("adminRosterList");
+      if (!listEl) return;
+
+      const keyword = (document.getElementById("adminRosterSearchInput")?.value || "").trim().toLowerCase();
+      const sorted = [...state.players]
+        .filter(p => {
+          if (adminRosterFilterMode === "attending" && !p.attending) return false;
+          if (adminRosterFilterMode === "absent" && p.attending) return false;
+          if (keyword && !p.name.toLowerCase().includes(keyword)) return false;
+          return true;
+        })
+        .sort((a, b) => Number(b.attending) - Number(a.attending) || a.name.localeCompare(b.name, "ko"));
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = '<div class="hint" style="grid-column:1/-1; margin:4px 0;">조건에 해당하는 등록 선수가 없습니다.</div>';
+        return;
+      }
+
+      listEl.innerHTML = sorted.map(p => {
+        const isAtt = Boolean(p.attending);
+        return `
+          <div class="roster-item ${isAtt ? "" : "is-absent"}">
+            <div class="roster-item-info">
+              <div class="roster-item-name">
+                <span>${p.name}</span>
+                ${renderStarsBadge(p)}
+              </div>
+              <div>${renderPosBadges(p.positions)}</div>
+            </div>
+            <span class="roster-state-pill ${isAtt ? "attending" : "absent"}">
+              ${isAtt ? "참여중" : "불참중"}
+            </span>
+          </div>
+        `;
+      }).join("");
     }
 
     window.setHallFilter = function (mode) {
@@ -2769,16 +2991,16 @@
       box.innerHTML = `
         <div class="my-card-header">
           <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-            <strong style="font-size:1.02rem;">내 카드: ${mine.name}</strong>
+            <strong style="font-size:1.05rem;">내 카드: ${mine.name}</strong>
             ${renderStarsBadge(mine)}
             <span class="${badgeClass}">${teamLabel}</span>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button style="padding:5px 9px; font-size:0.76rem;" onclick="loadMyCardToForm()">내 정보 수정</button>
-            <button style="padding:5px 9px; font-size:0.76rem;" class="${mine.attending ? "success" : ""}" onclick="toggleAttendance('${mine.id}')">
+          <div class="my-card-actions">
+            <button class="my-card-action-btn" onclick="loadMyCardToForm()">내 정보 수정</button>
+            <button class="my-card-action-btn ${mine.attending ? "success" : "danger"}" onclick="toggleAttendance('${mine.id}')">
               ${mine.attending ? "참여중" : "불참중"}
             </button>
-            <button style="padding:5px 9px; font-size:0.76rem;" onclick="unlinkMyCard()">연결 해제</button>
+            <button class="my-card-action-btn" onclick="unlinkMyCard()">연결 해제</button>
           </div>
         </div>
         <div class="my-card-split">
@@ -2823,9 +3045,6 @@
     }
 
     window.renderAll = function () {
-      const attending = state.players.filter(p => p.attending);
-      document.getElementById("attendCount").textContent = attending.length;
-
       const hasAssignedTeams = Array.isArray(state.teams) && state.teams.length > 0;
 
       const headerEl = document.getElementById("mainHeader");
@@ -2846,6 +3065,7 @@
         tierBadge.style.display = "none";
       }
 
+      renderAdminRosterSection();
       renderMyCard();
 
       const showTeamsAndComp = isAdmin || hasAssignedTeams;
