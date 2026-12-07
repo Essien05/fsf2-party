@@ -9,7 +9,7 @@
       --bg-dark: #090d16;
       --bg-card: #121a2b;
       --bg-card-2: #182238;
-      --border: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.1);
       --text: #f3f6fc;
       --muted: #93a1bd;
       --accent: #00d2ff;
@@ -27,7 +27,7 @@
       line-height: 1.5;
       padding-bottom: 60px;
     }
-    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px 16px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 12px; padding: 18px 20px; border-radius: 16px;
@@ -79,27 +79,37 @@
     .pos-btn.active-df { border-color: var(--df); background: rgba(41,121,255,0.18); color: #9ec2ff; }
 
     .pos-tag {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; margin-right: 4px;
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; margin-right: 3px;
     }
     .tag-fw { background: rgba(255,59,92,0.2); color: #ff8fa3; border: 1px solid rgba(255,59,92,0.45); }
     .tag-mf { background: rgba(0,230,118,0.2); color: #7ef9bd; border: 1px solid rgba(0,230,118,0.45); }
     .tag-df { background: rgba(41,121,255,0.2); color: #9ec2ff; border: 1px solid rgba(41,121,255,0.45); }
     .tag-all { background: rgba(255,179,0,0.2); color: #ffd166; border: 1px solid rgba(255,179,0,0.5); }
 
-    .player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+    /* 선수 목록 내부 스크롤 박스 (무한 스크롤 방지) */
+    .player-search-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .player-search-bar input { padding: 8px 12px; font-size: 0.88rem; }
+    .player-list-scroll {
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .player-list-scroll::-webkit-scrollbar { width: 6px; }
+    .player-list-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 999px; }
+    .player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
     .player-chip {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 10px 12px; border-radius: 12px; background: var(--bg-card-2); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 8px 10px; border-radius: 11px; background: var(--bg-card-2); border: 1px solid var(--border);
     }
     .player-chip.attending { border-color: rgba(0,210,255,0.55); background: rgba(0,210,255,0.08); }
-    .player-name { font-weight: 700; font-size: 0.92rem; }
+    .player-name { font-weight: 700; font-size: 0.9rem; }
 
-    .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 12px; }
+    .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; margin-top: 12px; }
     .team-box {
       background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
     }
     .team-box h4 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); display: flex; justify-content: space-between; }
-    .team-member { padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,0.22); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+    .team-member { padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,0.24); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn.active { background: var(--accent); color: #07111e; border-color: transparent; }
@@ -114,7 +124,94 @@
       padding: 10px 12px; border-radius: 12px; background: var(--bg-card-2); border: 1px solid var(--border); margin-bottom: 8px;
     }
     .score-inputs { display: flex; align-items: center; gap: 6px; }
-    .score-inputs input { width: 56px; text-align: center; padding: 6px; }
+    .score-inputs input { width: 52px; text-align: center; padding: 5px; font-weight: 700; }
+
+    /* 토너먼트 대진표 트리 레이아웃 */
+    .bracket-scroll { overflow-x: auto; padding: 10px 4px 16px; }
+    .bracket-tree {
+      display: flex;
+      align-items: stretch;
+      gap: 44px;
+      min-width: max-content;
+    }
+    .bracket-round {
+      display: flex;
+      flex-direction: column;
+      min-width: 230px;
+    }
+    .bracket-round-title {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 210, 255, 0.1);
+      border: 1px solid rgba(0, 210, 255, 0.25);
+    }
+    .bracket-matches {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      flex: 1;
+      gap: 18px;
+    }
+    .bracket-node {
+      position: relative;
+      background: var(--bg-card-2);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+    /* 다음 라운드로 이어지는 대진표 연결선 */
+    .bracket-round:not(:last-child) .bracket-node::after {
+      content: "";
+      position: absolute;
+      right: -23px;
+      top: 50%;
+      width: 23px;
+      height: 2px;
+      background: rgba(0, 210, 255, 0.45);
+    }
+    .bracket-round:not(:first-child) .bracket-node::before {
+      content: "";
+      position: absolute;
+      left: -21px;
+      top: 50%;
+      width: 21px;
+      height: 2px;
+      background: rgba(0, 210, 255, 0.45);
+    }
+    .bracket-slot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+    .bracket-slot + .bracket-slot {
+      border-top: 1px solid var(--border);
+    }
+    .bracket-slot.winner {
+      background: rgba(0, 230, 118, 0.14);
+      color: #8affc7;
+      font-weight: 800;
+    }
+    .bracket-slot.bye {
+      color: var(--muted);
+      font-style: italic;
+    }
+    .bracket-slot input {
+      width: 46px;
+      padding: 4px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
     .admin-panel {
       background: rgba(255, 179, 0, 0.08); border: 1px solid rgba(255, 179, 0, 0.35);
       border-radius: 14px; padding: 14px; margin-bottom: 16px; display: none;
@@ -128,7 +225,7 @@
     <header>
       <div class="title-wrap">
         <h1>프리스타일풋볼2 · 5인 친선전</h1>
-        <p>선수 등록 · 5인 랜덤 팀 배정 · 리그전 순위표 · 토너먼트 대진표</p>
+        <p>선수 등록 · 공·미·수 균형 팀 배정 · 리그전 순위표 · 토너먼트 대진표</p>
       </div>
       <div class="header-actions">
         <span id="dbStatusBadge" class="badge-status">실시간 서버 연결 중...</span>
@@ -144,18 +241,18 @@
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
         <select id="assignMode" style="width:auto;">
-          <option value="balanced">5인 팀 배정: 포지션 밸런스 우선</option>
+          <option value="balanced">5인 팀 배정: 포지션 균형 우선 (공·미·수 분배)</option>
           <option value="random">5인 팀 배정: 완전 무작위 랜덤</option>
         </select>
         <button class="primary" onclick="assignTeams()">5인 팀 자동 배정 실행</button>
         <button class="success" onclick="copyTeamsText()">카톡 공유용 팀 명단 복사</button>
       </div>
-      <p class="hint">참가 체크된 인원을 5명씩 팀으로 나눕니다. 방장님 본인도 선수 등록 및 참여 체크를 하면 함께 팀에 배정됩니다.</p>
+      <p class="hint">포지션 균형 우선 선택 시 공격수·미드필더·수비수·올라운더가 각 팀에 골고루 1명씩 돌아가며 배정됩니다.</p>
     </div>
 
     <div class="grid-2">
       <!-- 선수 등록 -->
-      <div class="card">
+      <div class="card" style="margin-bottom:0;">
         <div class="card-title">선수 등록 / 정보 수정</div>
         <label for="playerName">닉네임</label>
         <input id="playerName" type="text" placeholder="인게임 또는 카톡 닉네임 입력" />
@@ -174,12 +271,17 @@
         <p class="hint">등록된 선수를 클릭하면 닉네임·포지션을 수정하거나 친선전 참여 여부를 바꿀 수 있습니다.</p>
       </div>
 
-      <!-- 친선전 참가 인원 현황 -->
-      <div class="card">
+      <!-- 친선전 참가 인원 현황 (고정 높이 스크롤 + 검색) -->
+      <div class="card" style="margin-bottom:0;">
         <div class="card-title">
           <span>등록 선수 &amp; 친선전 참가 (<span id="attendCount">0</span>명 참여 / 총 <span id="totalCount">0</span>명)</span>
         </div>
-        <div id="playerList" class="player-list"></div>
+        <div class="player-search-bar">
+          <input id="playerSearchInput" type="text" placeholder="닉네임 빠른 검색..." oninput="renderAll()" />
+        </div>
+        <div class="player-list-scroll">
+          <div id="playerList" class="player-list"></div>
+        </div>
       </div>
     </div>
 
@@ -199,7 +301,7 @@
       </div>
       <div class="tabs">
         <button id="tabLeague" class="tab-btn active" onclick="switchMode('league')">리그전</button>
-        <button id="tabTournament" class="tab-btn" onclick="switchMode('tournament')">토너먼트</button>
+        <button id="tabTournament" class="tab-btn" onclick="switchMode('tournament')">토너먼트 대진표</button>
       </div>
 
       <div id="leagueSection">
@@ -222,7 +324,7 @@
           <tbody id="standingsBody"></tbody>
         </table>
 
-        <h4 style="margin:18px 0 8px;">리그 경기 일정 및 결과</h4>
+        <h4 style="margin:18px 0 8px;">리그 경기 일정 및 결과 (랜덤 순서)</h4>
         <div id="leagueMatches"></div>
       </div>
 
@@ -248,7 +350,7 @@
     };
 
     const ADMIN_PASSCODE = "6694";
-    const STORAGE_KEY = "fsf2_friendly_v1";
+    const STORAGE_KEY = "fsf2_friendly_v2";
     const DOC_PATH = ["fsf2_friendly_room", "main_state"];
 
     let isAdmin = false;
@@ -388,9 +490,9 @@
         return '<span class="pos-tag tag-all">올라운더</span>';
       }
       const map = {
-        FW: '<span class="pos-tag tag-fw">공격수</span>',
-        MF: '<span class="pos-tag tag-mf">미드필더</span>',
-        DF: '<span class="pos-tag tag-df">수비수</span>'
+        FW: '<span class="pos-tag tag-fw">공격</span>',
+        MF: '<span class="pos-tag tag-mf">미드</span>',
+        DF: '<span class="pos-tag tag-df">수비</span>'
       };
       return positions.map(p => map[p] || "").join("");
     }
@@ -461,6 +563,15 @@
       return copy;
     }
 
+    // 포지션 대표 성향 분류 (균등 라운드로빈 분배용)
+    function getPrimaryRole(positions) {
+      if (!positions || positions.length === 0) return "ALL";
+      if (positions.length === 3) return "ALL";
+      if (positions.length === 1) return positions[0]; // FW, MF, DF
+      // 2개 포지션 가능자는 랜덤으로 주 포지션 하나를 택해 균형 있게 배분
+      return positions[Math.floor(Math.random() * positions.length)];
+    }
+
     window.assignTeams = function () {
       if (!isAdmin) {
         alert("방장 모드 로그인 후 팀 배정을 실행할 수 있습니다.");
@@ -471,6 +582,7 @@
         alert("5인 팀 배정을 위해 참여 체크된 선수가 최소 5명 이상 필요합니다. (현재 " + attending.length + "명)");
         return;
       }
+
       const mode = document.getElementById("assignMode").value;
       const teamCount = Math.floor(attending.length / 5);
       const teams = Array.from({ length: teamCount }, (_, idx) => ({
@@ -479,23 +591,48 @@
         members: []
       }));
 
-      let pool = shuffle(attending);
-      if (mode === "balanced") {
-        const fw = shuffle(pool.filter(p => p.positions.includes("FW") && p.positions.length < 3));
-        const mf = shuffle(pool.filter(p => p.positions.includes("MF") && p.positions.length < 3 && !fw.includes(p)));
-        const df = shuffle(pool.filter(p => p.positions.includes("DF") && p.positions.length < 3 && !fw.includes(p) && !mf.includes(p)));
-        const allRound = shuffle(pool.filter(p => !fw.includes(p) && !mf.includes(p) && !df.includes(p)));
-        pool = [...fw, ...mf, ...df, ...allRound];
-      }
+      // 먼저 전체 참여자를 섞은 뒤, 팀 정원(teamCount * 5)과 대기 인원을 공정하게 분리
+      const shuffledAll = shuffle(attending);
+      const activePool = shuffledAll.slice(0, teamCount * 5);
+      const reserve = shuffledAll.slice(teamCount * 5);
 
-      const selectedPool = pool.slice(0, teamCount * 5);
-      const reserve = pool.slice(teamCount * 5);
-
-      let cursor = 0;
-      for (let t = 0; t < teamCount; t++) {
-        for (let s = 0; s < 5; s++) {
-          teams[t].members.push(selectedPool[cursor++]);
+      if (mode === "random") {
+        let idx = 0;
+        for (let t = 0; t < teamCount; t++) {
+          for (let s = 0; s < 5; s++) {
+            teams[t].members.push(activePool[idx++]);
+          }
         }
+      } else {
+        // 포지션 균형 우선: 공격(FW) -> 미드(MF) -> 수비(DF) -> 올라운더(ALL) 순서로
+        // A팀 -> B팀 -> C팀 -> D팀 라운드로빈으로 1명씩 돌아가며 배정
+        const buckets = { FW: [], MF: [], DF: [], ALL: [] };
+        activePool.forEach(p => {
+          const role = getPrimaryRole(p.positions);
+          buckets[role].push(p);
+        });
+
+        const orderedPool = [
+          ...shuffle(buckets.FW),
+          ...shuffle(buckets.MF),
+          ...shuffle(buckets.DF),
+          ...shuffle(buckets.ALL)
+        ];
+
+        orderedPool.forEach((player, i) => {
+          const teamIndex = i % teamCount;
+          teams[teamIndex].members.push(player);
+        });
+
+        // 각 팀 내부 표시 순서를 공격 -> 미드 -> 수비 -> 올라운더 순으로 보기 좋게 정렬
+        const roleOrder = { FW: 1, MF: 2, DF: 3, ALL: 4 };
+        teams.forEach(t => {
+          t.members.sort((a, b) => {
+            const ra = a.positions.length === 3 ? 4 : (roleOrder[a.positions[0]] || 5);
+            const rb = b.positions.length === 3 ? 4 : (roleOrder[b.positions[0]] || 5);
+            return ra - rb;
+          });
+        });
       }
 
       state.teams = teams;
@@ -506,22 +643,27 @@
     };
 
     function buildLeagueMatches(teams) {
-      const matches = [];
+      const rawMatches = [];
       let idx = 1;
       for (let i = 0; i < teams.length; i++) {
         for (let j = i + 1; j < teams.length; j++) {
-          matches.push({
+          // 홈/원정도 랜덤 배치
+          const flip = Math.random() < 0.5;
+          const home = flip ? teams[j] : teams[i];
+          const away = flip ? teams[i] : teams[j];
+          rawMatches.push({
             id: "L_" + idx++,
-            homeId: teams[i].id,
-            awayId: teams[j].id,
-            homeName: teams[i].name,
-            awayName: teams[j].name,
+            homeId: home.id,
+            awayId: away.id,
+            homeName: home.name,
+            awayName: away.name,
             homeScore: "",
             awayScore: ""
           });
         }
       }
-      state.leagueMatches = matches;
+      // 경기 일정 순서도 랜덤으로 섞음
+      state.leagueMatches = shuffle(rawMatches);
     }
 
     function buildTournamentBracket(teams) {
@@ -532,15 +674,17 @@
       let size = 1;
       while (size < teams.length) size *= 2;
 
-      const slots = [...teams];
+      // 대진표 슬롯에 팀과 부전승(null)을 넣고 무작위 섞기
+      const slots = shuffle([...teams]);
       while (slots.length < size) {
         slots.push(null);
       }
+      const randomizedSlots = shuffle(slots);
 
       const round1 = [];
       for (let i = 0; i < size; i += 2) {
-        const a = slots[i];
-        const b = slots[i + 1];
+        const a = randomizedSlots[i];
+        const b = randomizedSlots[i + 1];
         let winnerId = null;
         if (a && !b) winnerId = a.id;
         if (!a && b) winnerId = b.id;
@@ -664,26 +808,31 @@
       saveState();
     };
 
-    function renderAll() {
+    window.renderAll = function () {
       const attending = state.players.filter(p => p.attending);
       document.getElementById("attendCount").textContent = attending.length;
       document.getElementById("totalCount").textContent = state.players.length;
 
+      const keyword = (document.getElementById("playerSearchInput")?.value || "").trim().toLowerCase();
+      const filteredPlayers = [...state.players]
+        .filter(p => !keyword || p.name.toLowerCase().includes(keyword))
+        .sort((a, b) => Number(b.attending) - Number(a.attending) || a.name.localeCompare(b.name, "ko"));
+
       const listEl = document.getElementById("playerList");
-      if (state.players.length === 0) {
-        listEl.innerHTML = '<p class="hint">아직 등록된 선수가 없습니다. 왼쪽에서 닉네임과 포지션을 등록해 주세요.</p>';
+      if (filteredPlayers.length === 0) {
+        listEl.innerHTML = '<p class="hint">표시할 선수가 없습니다.</p>';
       } else {
-        listEl.innerHTML = state.players.map(p => `
+        listEl.innerHTML = filteredPlayers.map(p => `
           <div class="player-chip ${p.attending ? "attending" : ""}">
-            <div onclick="editPlayer('${p.id}')" style="cursor:pointer; flex:1;">
-              <div class="player-name">${p.name}</div>
+            <div onclick="editPlayer('${p.id}')" style="cursor:pointer; flex:1; min-width:0;">
+              <div class="player-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
               <div style="margin-top:3px;">${renderPosBadges(p.positions)}</div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:4px;">
-              <button style="padding:5px 8px; font-size:0.75rem;" class="${p.attending ? "success" : ""}" onclick="toggleAttendance('${p.id}')">
+            <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
+              <button style="padding:4px 8px; font-size:0.74rem;" class="${p.attending ? "success" : ""}" onclick="toggleAttendance('${p.id}')">
                 ${p.attending ? "참여중" : "불참"}
               </button>
-              ${isAdmin ? `<button style="padding:4px 7px; font-size:0.72rem;" class="danger" onclick="deletePlayer('${p.id}')">삭제</button>` : ""}
+              ${isAdmin ? `<button style="padding:3px 7px; font-size:0.7rem;" class="danger" onclick="deletePlayer('${p.id}')">삭제</button>` : ""}
             </div>
           </div>
         `).join("");
@@ -718,7 +867,7 @@
 
       renderLeague();
       renderTournament();
-    }
+    };
 
     function renderLeague() {
       const table = {};
@@ -730,7 +879,7 @@
       if (!state.leagueMatches || state.leagueMatches.length === 0) {
         matchesEl.innerHTML = '<p class="hint">5인 팀이 배정되면 리그 경기 일정이 자동 생성됩니다.</p>';
       } else {
-        matchesEl.innerHTML = state.leagueMatches.map(m => {
+        matchesEl.innerHTML = state.leagueMatches.map((m, idx) => {
           if (m.homeScore !== "" && m.awayScore !== "" && table[m.homeId] && table[m.awayId]) {
             const hs = Number(m.homeScore);
             const as = Number(m.awayScore);
@@ -753,7 +902,10 @@
           }
           return `
             <div class="match-card">
-              <strong>${m.homeName} vs ${m.awayName}</strong>
+              <div>
+                <span class="pos-tag" style="background:rgba(255,255,255,0.08); color:var(--muted);">${idx + 1}경기</span>
+                <strong>${m.homeName} vs ${m.awayName}</strong>
+              </div>
               <div class="score-inputs">
                 <input type="number" min="0" value="${m.homeScore}" ${isAdmin ? "" : "disabled"} onchange="updateLeagueScore('${m.id}','home',this.value)" />
                 <span>:</span>
@@ -791,7 +943,7 @@
     function renderTournament() {
       const el = document.getElementById("tournamentBracket");
       if (!state.tournamentRounds || state.tournamentRounds.length === 0) {
-        el.innerHTML = '<p class="hint">5인 팀이 2팀 이상 배정되면 토너먼트 대진표가 자동 생성됩니다.</p>';
+        el.innerHTML = '<p class="hint">5인 팀이 2팀 이상 배정되면 토너먼트 대진표 트리가 자동 생성됩니다.</p>';
         return;
       }
       const lastRound = state.tournamentRounds[state.tournamentRounds.length - 1];
@@ -800,39 +952,54 @@
         : null;
 
       let html = finalWinnerObj
-        ? `<div class="card" style="background:rgba(255,179,0,0.12); border-color:rgba(255,179,0,0.45); margin-bottom:14px;">
-             <strong>최종 우승: ${finalWinnerObj.name}</strong>
+        ? `<div class="card" style="background:rgba(255,179,0,0.14); border-color:rgba(255,179,0,0.5); margin-bottom:14px; text-align:center;">
+             <strong style="font-size:1.05rem; color:#ffd166;">🏆 최종 우승: ${finalWinnerObj.name}</strong>
            </div>`
         : "";
 
+      html += `<div class="bracket-scroll"><div class="bracket-tree">`;
       html += state.tournamentRounds.map((round, rIdx) => {
-        const title = rIdx === state.tournamentRounds.length - 1
+        const totalRounds = state.tournamentRounds.length;
+        const title = rIdx === totalRounds - 1
           ? "결승"
-          : rIdx === state.tournamentRounds.length - 2 && round.length === 2
+          : rIdx === totalRounds - 2
             ? "준결승 (4강)"
-            : `${rIdx + 1}라운드`;
+            : rIdx === totalRounds - 3
+              ? "8강"
+              : `${rIdx + 1}라운드`;
+
         return `
-          <div style="margin-bottom:16px;">
-            <h4 style="margin-bottom:8px;">${title}</h4>
-            ${round.map((m, mIdx) => {
-              const canInput = isAdmin && m.teamA && m.teamB;
-              return `
-                <div class="match-card">
-                  <div>
-                    <strong>${m.nameA}</strong> vs <strong>${m.nameB}</strong>
-                    ${m.winnerId ? `<span class="pos-tag tag-all" style="margin-left:8px;">승리: ${state.teams.find(t => t.id === m.winnerId)?.name || ""}</span>` : ""}
+          <div class="bracket-round">
+            <div class="bracket-round-title">${title}</div>
+            <div class="bracket-matches">
+              ${round.map((m, mIdx) => {
+                const canInput = isAdmin && m.teamA && m.teamB;
+                const winA = m.winnerId && m.winnerId === m.teamA;
+                const winB = m.winnerId && m.winnerId === m.teamB;
+                const isByeA = !m.teamA && m.nameA === "부전승";
+                const isByeB = !m.teamB && m.nameB === "부전승";
+                return `
+                  <div class="bracket-node">
+                    <div class="bracket-slot ${winA ? "winner" : ""} ${isByeA ? "bye" : ""}">
+                      <span>${m.nameA}${winA ? " ✔" : ""}</span>
+                      ${m.teamA && m.teamB
+                        ? `<input type="number" min="0" value="${m.scoreA}" ${canInput ? "" : "disabled"} onchange="updateTournamentScore(${rIdx},${mIdx},'A',this.value)" />`
+                        : `<span style="font-size:0.75rem; color:var(--muted);">${isByeA ? "-" : ""}</span>`}
+                    </div>
+                    <div class="bracket-slot ${winB ? "winner" : ""} ${isByeB ? "bye" : ""}">
+                      <span>${m.nameB}${winB ? " ✔" : ""}</span>
+                      ${m.teamA && m.teamB
+                        ? `<input type="number" min="0" value="${m.scoreB}" ${canInput ? "" : "disabled"} onchange="updateTournamentScore(${rIdx},${mIdx},'B',this.value)" />`
+                        : `<span style="font-size:0.75rem; color:var(--muted);">${isByeB ? "-" : ""}</span>`}
+                    </div>
                   </div>
-                  <div class="score-inputs">
-                    <input type="number" min="0" value="${m.scoreA}" ${canInput ? "" : "disabled"} onchange="updateTournamentScore(${rIdx},${mIdx},'A',this.value)" />
-                    <span>:</span>
-                    <input type="number" min="0" value="${m.scoreB}" ${canInput ? "" : "disabled"} onchange="updateTournamentScore(${rIdx},${mIdx},'B',this.value)" />
-                  </div>
-                </div>
-              `;
-            }).join("")}
+                `;
+              }).join("")}
+            </div>
           </div>
         `;
       }).join("");
+      html += `</div></div>`;
 
       el.innerHTML = html;
     }
