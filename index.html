@@ -86,6 +86,25 @@
     .tag-df { background: rgba(41,121,255,0.2); color: #9ec2ff; border: 1px solid rgba(41,121,255,0.45); }
     .tag-all { background: rgba(255,179,0,0.2); color: #ffd166; border: 1px solid rgba(255,179,0,0.5); }
 
+    /* 팀 소속 배지 */
+    .team-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(0, 210, 255, 0.16);
+      color: #6ce5ff;
+      border: 1px solid rgba(0, 210, 255, 0.45);
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .team-badge.reserve {
+      background: rgba(255, 179, 0, 0.14);
+      color: #ffd166;
+      border-color: rgba(255, 179, 0, 0.4);
+    }
+
     /* 선수 목록 내부 스크롤 박스 (무한 스크롤 방지) */
     .player-search-bar { display: flex; gap: 8px; margin-bottom: 10px; }
     .player-search-bar input { padding: 8px 12px; font-size: 0.88rem; }
@@ -96,19 +115,22 @@
     }
     .player-list-scroll::-webkit-scrollbar { width: 6px; }
     .player-list-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 999px; }
-    .player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; }
     .player-chip {
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
       padding: 8px 10px; border-radius: 11px; background: var(--bg-card-2); border: 1px solid var(--border);
     }
-    .player-chip.attending { border-color: rgba(0,210,255,0.55); background: rgba(0,210,255,0.08); }
+    .player-chip.attending { border-color: rgba(0,210,255,0.42); background: rgba(0,210,255,0.06); }
+    .player-chip.assigned { border-color: rgba(0,210,255,0.7); background: rgba(0,210,255,0.12); }
+    .player-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
     .player-name { font-weight: 700; font-size: 0.9rem; }
 
     .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; margin-top: 12px; }
     .team-box {
       background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
     }
-    .team-box h4 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); display: flex; justify-content: space-between; }
+    .team-box h4 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .team-summary { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
     .team-member { padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,0.24); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -165,7 +187,6 @@
       overflow: hidden;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
-    /* 다음 라운드로 이어지는 대진표 연결선 */
     .bracket-round:not(:last-child) .bracket-node::after {
       content: "";
       position: absolute;
@@ -271,7 +292,7 @@
         <p class="hint">등록된 선수를 클릭하면 닉네임·포지션을 수정하거나 친선전 참여 여부를 바꿀 수 있습니다.</p>
       </div>
 
-      <!-- 친선전 참가 인원 현황 (고정 높이 스크롤 + 검색) -->
+      <!-- 친선전 참가 인원 현황 (고정 높이 스크롤 + 검색 + 팀 배정 표시) -->
       <div class="card" style="margin-bottom:0;">
         <div class="card-title">
           <span>등록 선수 &amp; 친선전 참가 (<span id="attendCount">0</span>명 참여 / 총 <span id="totalCount">0</span>명)</span>
@@ -350,7 +371,7 @@
     };
 
     const ADMIN_PASSCODE = "6694";
-    const STORAGE_KEY = "fsf2_friendly_v2";
+    const STORAGE_KEY = "fsf2_friendly_v3";
     const DOC_PATH = ["fsf2_friendly_room", "main_state"];
 
     let isAdmin = false;
@@ -497,6 +518,42 @@
       return positions.map(p => map[p] || "").join("");
     }
 
+    // 선수 ID 또는 닉네임 기준으로 현재 배정된 팀 이름 찾기
+    function getPlayerAssignedTeam(player) {
+      if (!Array.isArray(state.teams) || state.teams.length === 0) return null;
+      for (const t of state.teams) {
+        if (!Array.isArray(t.members)) continue;
+        const found = t.members.some(m => (player.id && m.id === player.id) || m.name === player.name);
+        if (found) return t.name;
+      }
+      if (Array.isArray(state.reservePlayers)) {
+        const isReserve = state.reservePlayers.some(m => (player.id && m.id === player.id) || m.name === player.name);
+        if (isReserve) return "대기";
+      }
+      return null;
+    }
+
+    // 팀 포지션 구성 요약(예: 공2·미1·수2)
+    function getTeamRoleSummary(members) {
+      if (!Array.isArray(members) || members.length === 0) return "";
+      let fw = 0, mf = 0, df = 0, all = 0;
+      members.forEach(m => {
+        const pos = m.positions || [];
+        if (pos.length === 3) all++;
+        else {
+          if (pos.includes("FW")) fw++;
+          if (pos.includes("MF")) mf++;
+          if (pos.includes("DF")) df++;
+        }
+      });
+      const parts = [];
+      if (fw) parts.push(`공${fw}`);
+      if (mf) parts.push(`미${mf}`);
+      if (df) parts.push(`수${df}`);
+      if (all) parts.push(`올${all}`);
+      return parts.join("·");
+    }
+
     window.savePlayer = function () {
       const nameInput = document.getElementById("playerName");
       const name = nameInput.value.trim();
@@ -563,12 +620,10 @@
       return copy;
     }
 
-    // 포지션 대표 성향 분류 (균등 라운드로빈 분배용)
     function getPrimaryRole(positions) {
       if (!positions || positions.length === 0) return "ALL";
       if (positions.length === 3) return "ALL";
-      if (positions.length === 1) return positions[0]; // FW, MF, DF
-      // 2개 포지션 가능자는 랜덤으로 주 포지션 하나를 택해 균형 있게 배분
+      if (positions.length === 1) return positions[0];
       return positions[Math.floor(Math.random() * positions.length)];
     }
 
@@ -591,7 +646,6 @@
         members: []
       }));
 
-      // 먼저 전체 참여자를 섞은 뒤, 팀 정원(teamCount * 5)과 대기 인원을 공정하게 분리
       const shuffledAll = shuffle(attending);
       const activePool = shuffledAll.slice(0, teamCount * 5);
       const reserve = shuffledAll.slice(teamCount * 5);
@@ -604,8 +658,6 @@
           }
         }
       } else {
-        // 포지션 균형 우선: 공격(FW) -> 미드(MF) -> 수비(DF) -> 올라운더(ALL) 순서로
-        // A팀 -> B팀 -> C팀 -> D팀 라운드로빈으로 1명씩 돌아가며 배정
         const buckets = { FW: [], MF: [], DF: [], ALL: [] };
         activePool.forEach(p => {
           const role = getPrimaryRole(p.positions);
@@ -624,7 +676,6 @@
           teams[teamIndex].members.push(player);
         });
 
-        // 각 팀 내부 표시 순서를 공격 -> 미드 -> 수비 -> 올라운더 순으로 보기 좋게 정렬
         const roleOrder = { FW: 1, MF: 2, DF: 3, ALL: 4 };
         teams.forEach(t => {
           t.members.sort((a, b) => {
@@ -647,7 +698,6 @@
       let idx = 1;
       for (let i = 0; i < teams.length; i++) {
         for (let j = i + 1; j < teams.length; j++) {
-          // 홈/원정도 랜덤 배치
           const flip = Math.random() < 0.5;
           const home = flip ? teams[j] : teams[i];
           const away = flip ? teams[i] : teams[j];
@@ -662,7 +712,6 @@
           });
         }
       }
-      // 경기 일정 순서도 랜덤으로 섞음
       state.leagueMatches = shuffle(rawMatches);
     }
 
@@ -674,7 +723,6 @@
       let size = 1;
       while (size < teams.length) size *= 2;
 
-      // 대진표 슬롯에 팀과 부전승(null)을 넣고 무작위 섞기
       const slots = shuffle([...teams]);
       while (slots.length < size) {
         slots.push(null);
@@ -822,20 +870,33 @@
       if (filteredPlayers.length === 0) {
         listEl.innerHTML = '<p class="hint">표시할 선수가 없습니다.</p>';
       } else {
-        listEl.innerHTML = filteredPlayers.map(p => `
-          <div class="player-chip ${p.attending ? "attending" : ""}">
-            <div onclick="editPlayer('${p.id}')" style="cursor:pointer; flex:1; min-width:0;">
-              <div class="player-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
-              <div style="margin-top:3px;">${renderPosBadges(p.positions)}</div>
+        listEl.innerHTML = filteredPlayers.map(p => {
+          const assignedTeam = getPlayerAssignedTeam(p);
+          const chipClass = assignedTeam && assignedTeam !== "대기"
+            ? "player-chip assigned"
+            : (p.attending ? "player-chip attending" : "player-chip");
+          const teamBadgeHtml = assignedTeam
+            ? `<span class="team-badge ${assignedTeam === "대기" ? "reserve" : ""}">${assignedTeam === "대기" ? "대기" : assignedTeam + " 배정"}</span>`
+            : "";
+
+          return `
+            <div class="${chipClass}">
+              <div onclick="editPlayer('${p.id}')" style="cursor:pointer; flex:1; min-width:0;">
+                <div class="player-name-row">
+                  <span class="player-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</span>
+                  ${teamBadgeHtml}
+                </div>
+                <div style="margin-top:3px;">${renderPosBadges(p.positions)}</div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
+                <button style="padding:4px 8px; font-size:0.74rem;" class="${p.attending ? "success" : ""}" onclick="toggleAttendance('${p.id}')">
+                  ${p.attending ? "참여중" : "불참"}
+                </button>
+                ${isAdmin ? `<button style="padding:3px 7px; font-size:0.7rem;" class="danger" onclick="deletePlayer('${p.id}')">삭제</button>` : ""}
+              </div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
-              <button style="padding:4px 8px; font-size:0.74rem;" class="${p.attending ? "success" : ""}" onclick="toggleAttendance('${p.id}')">
-                ${p.attending ? "참여중" : "불참"}
-              </button>
-              ${isAdmin ? `<button style="padding:3px 7px; font-size:0.7rem;" class="danger" onclick="deletePlayer('${p.id}')">삭제</button>` : ""}
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
       const teamsEl = document.getElementById("teamsContainer");
@@ -846,7 +907,10 @@
       } else {
         teamsEl.innerHTML = state.teams.map(t => `
           <div class="team-box">
-            <h4><span>${t.name}</span><span>5인</span></h4>
+            <h4>
+              <span>${t.name} (5인)</span>
+              <span class="team-summary">${getTeamRoleSummary(t.members)}</span>
+            </h4>
             ${t.members.map(m => `
               <div class="team-member">
                 <span>${m.name}</span>
