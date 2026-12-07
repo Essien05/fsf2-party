@@ -283,7 +283,7 @@
     <header>
       <div class="title-wrap">
         <h1>프리스타일풋볼2 · 5인 친선전</h1>
-        <p>선수 등록 · 내 배정 현황 확인 · 공·미·수 균형 팀 배정 · 리그전/토너먼트</p>
+        <p>선수 등록 · 내 배정 현황 확인 · 공·미·수 균형 팀 배정 · 친선전/리그/토너먼트</p>
       </div>
       <div class="header-actions">
         <span id="dbStatusBadge" class="badge-status">실시간 서버 연결 중...</span>
@@ -303,9 +303,10 @@
           <option value="random">5인 팀 배정: 완전 무작위 랜덤</option>
         </select>
         <button class="primary" onclick="assignTeams()">5인 팀 자동 배정 실행</button>
+        <button onclick="reshuffleFriendlyOnly()">친선전 일정만 다시 짜기</button>
         <button class="success" onclick="copyTeamsText()">카톡 공유용 팀 명단 복사</button>
       </div>
-      <p class="hint">방장 모드에서는 전체 등록선수 카드에서 개별 수정·참여 토글·삭제가 가능합니다.</p>
+      <p class="hint">팀 배정 실행 시 친선전(팀별 최대 5판)·리그전·토너먼트 대진표가 한 번에 자동 생성됩니다.</p>
     </div>
 
     <div class="grid-2">
@@ -360,17 +361,45 @@
       <div id="teamsContainer" class="teams-grid"></div>
     </div>
 
-    <!-- 리그전 / 토너먼트 -->
+    <!-- 대회 진행: 친선전 (팀별 최대 5판) / 리그전 / 토너먼트 -->
     <div class="card">
       <div class="card-title">
-        <span>대회 진행 (리그전 / 토너먼트)</span>
+        <span>대회 진행 (친선전 · 리그전 · 토너먼트)</span>
       </div>
       <div class="tabs">
-        <button id="tabLeague" class="tab-btn active" onclick="switchMode('league')">리그전</button>
+        <button id="tabFriendly" class="tab-btn active" onclick="switchMode('friendly')">친선전 (팀별 최대 5판)</button>
+        <button id="tabLeague" class="tab-btn" onclick="switchMode('league')">리그전</button>
         <button id="tabTournament" class="tab-btn" onclick="switchMode('tournament')">토너먼트 대진표</button>
       </div>
 
-      <div id="leagueSection">
+      <!-- 친선전 섹션 -->
+      <div id="friendlySection">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h4>친선전 팀별 경기 수 &amp; 전적 (팀당 최대 5판)</h4>
+          <span id="friendlySummaryBadge" class="hint" style="margin:0;"></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th class="left">팀</th>
+              <th>배정/진행</th>
+              <th>승</th>
+              <th>무</th>
+              <th>패</th>
+              <th>득점</th>
+              <th>실점</th>
+              <th>득실</th>
+            </tr>
+          </thead>
+          <tbody id="friendlyStandingsBody"></tbody>
+        </table>
+
+        <h4 style="margin:18px 0 8px;">친선전 경기 일정 및 결과 (각 팀 최대 5판)</h4>
+        <div id="friendlyMatches"></div>
+      </div>
+
+      <!-- 리그전 섹션 -->
+      <div id="leagueSection" style="display:none;">
         <h4 style="margin-bottom:8px;">리그 순위표</h4>
         <table>
           <thead>
@@ -394,6 +423,7 @@
         <div id="leagueMatches"></div>
       </div>
 
+      <!-- 토너먼트 섹션 -->
       <div id="tournamentSection" style="display:none;">
         <div id="tournamentBracket"></div>
       </div>
@@ -416,13 +446,14 @@
     };
 
     const ADMIN_PASSCODE = "6694";
-    const STORAGE_KEY = "fsf2_friendly_v4";
-    const MY_PLAYER_KEY = "fsf2_my_player_id_v4";
+    const STORAGE_KEY = "fsf2_friendly_v5";
+    const MY_PLAYER_KEY = "fsf2_my_player_id_v5";
     const DOC_PATH = ["fsf2_friendly_room", "main_state"];
+    const MAX_FRIENDLY_GAMES_PER_TEAM = 5;
 
     let isAdmin = false;
     let selectedPositions = [];
-    let editingPlayerId = null; // 방장 모드에서 특정 선수 수정할 때만 사용
+    let editingPlayerId = null;
     let myPlayerId = loadMyPlayerId();
     let state = loadLocalState();
     let db = null;
@@ -454,11 +485,13 @@
     }
 
     function normalizeState(raw) {
+      const validModes = ["friendly", "league", "tournament"];
       return {
         players: Array.isArray(raw?.players) ? raw.players : [],
         teams: Array.isArray(raw?.teams) ? raw.teams : [],
         reservePlayers: Array.isArray(raw?.reservePlayers) ? raw.reservePlayers : [],
-        mode: raw?.mode === "tournament" ? "tournament" : "league",
+        mode: validModes.includes(raw?.mode) ? raw.mode : "friendly",
+        friendlyMatches: Array.isArray(raw?.friendlyMatches) ? raw.friendlyMatches : [],
         leagueMatches: Array.isArray(raw?.leagueMatches) ? raw.leagueMatches : [],
         tournamentRounds: Array.isArray(raw?.tournamentRounds) ? raw.tournamentRounds : []
       };
@@ -635,7 +668,6 @@
         return;
       }
 
-      // 1) 방장 모드에서 특정 선수 카드를 선택해 수정 중인 경우
       if (isAdmin && editingPlayerId) {
         const target = state.players.find(p => p.id === editingPlayerId);
         if (target) {
@@ -653,10 +685,8 @@
         }
       }
 
-      // 2) 일반 사용자(또는 방장 신규/내 카드 등록)
       const mine = getMyPlayer();
       if (mine && !isAdmin) {
-        // 이미 내 카드를 가진 일반 사용자는 본인 카드만 수정 가능 (다른 사람 닉네임으로 덮어쓰기 방지)
         const dupOther = state.players.find(p => p.id !== mine.id && p.name === name);
         if (dupOther) {
           alert("다른 분이 이미 등록한 닉네임입니다. 본인 닉네임을 입력해 주세요.");
@@ -671,11 +701,9 @@
         return;
       }
 
-      // 같은 닉네임이 이미 존재하는 경우
       const existingByName = state.players.find(p => p.name === name);
       if (existingByName) {
         if (!isAdmin) {
-          // 내 카드가 없는 상태에서 기존 닉네임을 입력하면 내 카드로 연결 및 포지션 갱신
           existingByName.positions = [...selectedPositions];
           existingByName.attending = true;
           saveMyPlayerId(existingByName.id);
@@ -691,7 +719,6 @@
         }
       }
 
-      // 완전 신규 선수 등록
       const newPlayer = {
         id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         name,
@@ -747,7 +774,6 @@
     window.toggleAttendance = function (id) {
       const p = state.players.find(x => x.id === id);
       if (!p) return;
-      // 일반 모드는 본인 카드만 참여여부 변경 가능
       if (!isAdmin && p.id !== myPlayerId) {
         alert("일반 모드에서는 다른 선수의 참여 여부를 변경할 수 없습니다.");
         return;
@@ -756,7 +782,6 @@
       saveState();
     };
 
-    // 전체 등록선수 카드 클릭 시: 방장 모드만 개별 수정 허용, 일반 모드는 타인 카드 수정 차단
     window.onPlayerCardClick = function (id) {
       if (!isAdmin) {
         if (id === myPlayerId) {
@@ -862,8 +887,83 @@
 
       state.teams = teams;
       state.reservePlayers = reserve;
+      buildFriendlyMatches(teams);
       buildLeagueMatches(teams);
       buildTournamentBracket(teams);
+      saveState();
+    };
+
+    // 친선전: 각 팀별 최대 5판이 되도록 균형 있게 매칭 생성
+    function buildFriendlyMatches(teams) {
+      if (!teams || teams.length < 2) {
+        state.friendlyMatches = [];
+        return;
+      }
+
+      const maxGames = MAX_FRIENDLY_GAMES_PER_TEAM;
+      const gamesCount = {};
+      const pairCount = {};
+      teams.forEach(t => { gamesCount[t.id] = 0; });
+
+      const getPairKey = (id1, id2) => [id1, id2].sort().join("_");
+      const matches = [];
+      let safety = 0;
+
+      while (safety < 300) {
+        safety++;
+        // 아직 5판 미만인 팀들을 경기 수가 적은 순서대로 정렬(동률이면 랜덤)
+        const eligible = shuffle([...teams])
+          .filter(t => gamesCount[t.id] < maxGames)
+          .sort((a, b) => gamesCount[a.id] - gamesCount[b.id]);
+
+        if (eligible.length < 2) break;
+
+        const t1 = eligible[0];
+        // t1과 가장 덜 붙어본 상대 중 잔여 경기가 있는 팀 우선 선택
+        const opponents = eligible.slice(1).sort((a, b) => {
+          const pa = pairCount[getPairKey(t1.id, a.id)] || 0;
+          const pb = pairCount[getPairKey(t1.id, b.id)] || 0;
+          if (pa !== pb) return pa - pb;
+          return gamesCount[a.id] - gamesCount[b.id];
+        });
+
+        const t2 = opponents[0];
+        if (!t2) break;
+
+        const flip = Math.random() < 0.5;
+        const home = flip ? t2 : t1;
+        const away = flip ? t1 : t2;
+
+        matches.push({
+          id: "F_" + (matches.length + 1),
+          homeId: home.id,
+          awayId: away.id,
+          homeName: home.name,
+          awayName: away.name,
+          homeScore: "",
+          awayScore: ""
+        });
+
+        gamesCount[t1.id]++;
+        gamesCount[t2.id]++;
+        const pk = getPairKey(t1.id, t2.id);
+        pairCount[pk] = (pairCount[pk] || 0) + 1;
+      }
+
+      // 연속 경기 피로도를 줄이기 위해 전체 경기 순서를 한 번 더 섞음
+      state.friendlyMatches = shuffle(matches);
+    }
+
+    window.reshuffleFriendlyOnly = function () {
+      if (!isAdmin) return;
+      if (!state.teams || state.teams.length < 2) {
+        alert("먼저 5인 팀 배정을 실행해 주세요.");
+        return;
+      }
+      if (state.friendlyMatches.some(m => m.homeScore !== "" || m.awayScore !== "")) {
+        if (!confirm("이미 입력된 친선전 점수가 초기화됩니다. 친선전 일정을 다시 짤까요?")) return;
+      }
+      buildFriendlyMatches(state.teams);
       saveState();
     };
 
@@ -968,6 +1068,15 @@
       }
     }
 
+    window.updateFriendlyScore = function (matchId, side, val) {
+      if (!isAdmin) return;
+      const m = state.friendlyMatches.find(x => x.id === matchId);
+      if (!m) return;
+      if (side === "home") m.homeScore = val === "" ? "" : Math.max(0, parseInt(val, 10) || 0);
+      else m.awayScore = val === "" ? "" : Math.max(0, parseInt(val, 10) || 0);
+      saveState();
+    };
+
     window.updateLeagueScore = function (matchId, side, val) {
       if (!isAdmin) return;
       const m = state.leagueMatches.find(x => x.id === matchId);
@@ -1022,9 +1131,10 @@
 
     window.resetMatchData = function () {
       if (!isAdmin) return;
-      if (!confirm("배정된 5인 팀, 리그 순위표, 토너먼트 대진표를 모두 초기화할까요? (등록된 선수 명단은 유지됩니다)")) return;
+      if (!confirm("배정된 5인 팀, 친선전 일정, 리그 순위표, 토너먼트 대진표를 모두 초기화할까요? (등록된 선수 명단은 유지됩니다)")) return;
       state.teams = [];
       state.reservePlayers = [];
+      state.friendlyMatches = [];
       state.leagueMatches = [];
       state.tournamentRounds = [];
       saveState();
@@ -1168,14 +1278,93 @@
           : "모든 참여 인원 팀 배정 완료";
       }
 
+      document.getElementById("tabFriendly").classList.toggle("active", state.mode === "friendly");
       document.getElementById("tabLeague").classList.toggle("active", state.mode === "league");
       document.getElementById("tabTournament").classList.toggle("active", state.mode === "tournament");
+      document.getElementById("friendlySection").style.display = state.mode === "friendly" ? "block" : "none";
       document.getElementById("leagueSection").style.display = state.mode === "league" ? "block" : "none";
       document.getElementById("tournamentSection").style.display = state.mode === "tournament" ? "block" : "none";
 
+      renderFriendly();
       renderLeague();
       renderTournament();
     };
+
+    function renderFriendly() {
+      const stats = {};
+      state.teams.forEach(t => {
+        stats[t.id] = { id: t.id, name: t.name, scheduled: 0, played: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 };
+      });
+
+      const matchesEl = document.getElementById("friendlyMatches");
+      const summaryBadge = document.getElementById("friendlySummaryBadge");
+
+      if (!state.friendlyMatches || state.friendlyMatches.length === 0) {
+        matchesEl.innerHTML = '<p class="hint">5인 팀이 2팀 이상 배정되면 각 팀별 최대 5판 친선전 일정이 자동 생성됩니다.</p>';
+        summaryBadge.textContent = "";
+      } else {
+        matchesEl.innerHTML = state.friendlyMatches.map((m, idx) => {
+          if (stats[m.homeId]) stats[m.homeId].scheduled++;
+          if (stats[m.awayId]) stats[m.awayId].scheduled++;
+
+          if (m.homeScore !== "" && m.awayScore !== "" && stats[m.homeId] && stats[m.awayId]) {
+            const hs = Number(m.homeScore);
+            const as = Number(m.awayScore);
+            stats[m.homeId].played++;
+            stats[m.awayId].played++;
+            stats[m.homeId].gf += hs;
+            stats[m.homeId].ga += as;
+            stats[m.awayId].gf += as;
+            stats[m.awayId].ga += hs;
+            if (hs > as) {
+              stats[m.homeId].w++;
+              stats[m.awayId].l++;
+            } else if (hs < as) {
+              stats[m.awayId].w++;
+              stats[m.homeId].l++;
+            } else {
+              stats[m.homeId].d++;
+              stats[m.awayId].d++;
+            }
+          }
+
+          return `
+            <div class="match-card">
+              <div>
+                <span class="pos-tag" style="background:rgba(0,210,255,0.14); color:#6ce5ff; border:1px solid rgba(0,210,255,0.35);">친선 ${idx + 1}경기</span>
+                <strong>${m.homeName} vs ${m.awayName}</strong>
+              </div>
+              <div class="score-inputs">
+                <input type="number" min="0" value="${m.homeScore}" ${isAdmin ? "" : "disabled"} onchange="updateFriendlyScore('${m.id}','home',this.value)" />
+                <span>:</span>
+                <input type="number" min="0" value="${m.awayScore}" ${isAdmin ? "" : "disabled"} onchange="updateFriendlyScore('${m.id}','away',this.value)" />
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        summaryBadge.textContent = `총 ${state.friendlyMatches.length}경기 편성됨`;
+      }
+
+      const tbody = document.getElementById("friendlyStandingsBody");
+      const list = Object.values(stats);
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">배정된 팀이 없습니다.</td></tr>';
+      } else {
+        tbody.innerHTML = list.map(r => `
+          <tr>
+            <td class="left"><strong>${r.name}</strong></td>
+            <td><strong>${r.played}</strong> / ${r.scheduled}판</td>
+            <td>${r.w}</td>
+            <td>${r.d}</td>
+            <td>${r.l}</td>
+            <td>${r.gf}</td>
+            <td>${r.ga}</td>
+            <td>${r.gf - r.ga}</td>
+          </tr>
+        `).join("");
+      }
+    }
 
     function renderLeague() {
       const table = {};
