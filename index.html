@@ -28,7 +28,7 @@
       line-height: 1.5;
       padding-bottom: 60px;
     }
-    .container { max-width: 1160px; margin: 0 auto; padding: 20px 16px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px 16px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 12px; padding: 18px 20px; border-radius: 16px;
@@ -51,10 +51,26 @@
       border-color: rgba(0, 230, 118, 0.45);
       color: #7ef9bd;
     }
+
+    /* 공식 대회 및 명예의 전당 모드별 색상 배지 */
     .official-pill {
       padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 900;
       background: linear-gradient(135deg, #ffb300, #ff8f00); color: #111;
+      display: inline-block;
     }
+    .official-pill.mode-worldcup {
+      background: linear-gradient(135deg, #ffd166, #f4a261); color: #171208;
+    }
+    .official-pill.mode-league {
+      background: linear-gradient(135deg, #6ee7b7, #10b981); color: #062016;
+    }
+    .official-pill.mode-champions {
+      background: linear-gradient(135deg, #60a5fa, #38bdf8); color: #07192b;
+    }
+    .official-pill.mode-tournament {
+      background: linear-gradient(135deg, #fb7185, #f43f5e); color: #ffffff;
+    }
+
     .casual-pill {
       padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
       background: rgba(0, 210, 255, 0.16); color: #6ce5ff; border: 1px solid rgba(0, 210, 255, 0.4);
@@ -72,12 +88,33 @@
     button.success { background: rgba(0, 230, 118, 0.18); border-color: rgba(0, 230, 118, 0.45); color: #7ef9bd; }
     button.admin-active { background: #ffb300; color: #111; border: none; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
     .card {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
       padding: 18px; margin-bottom: 18px;
     }
     .card-title { font-size: 1.08rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .collapsible-header {
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 0;
+      padding: 4px 2px;
+      border-radius: 10px;
+    }
+    .collapsible-header:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .collapse-toggle-btn {
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .collapsible-body {
+      margin-top: 12px;
+    }
+
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; margin-top: 10px; }
     input[type="text"], input[type="number"], select {
       width: 100%; padding: 10px 12px; border-radius: 10px;
@@ -87,60 +124,88 @@
     .pos-btn {
       padding: 8px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
       background: var(--bg-dark); border: 1.5px solid var(--border); color: var(--muted);
+      white-space: nowrap;
     }
     .pos-btn.active-fw { border-color: var(--fw); background: rgba(255,59,92,0.18); color: #ff9eb0; }
     .pos-btn.active-mf { border-color: var(--mf); background: rgba(0,230,118,0.18); color: #8affc7; }
     .pos-btn.active-df { border-color: var(--df); background: rgba(41,121,255,0.18); color: #9ec2ff; }
 
     .pos-tag {
-      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; margin-right: 3px;
+      display: inline-block; padding: 2px 6px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      white-space: nowrap; flex-shrink: 0; line-height: 1.25;
     }
     .tag-fw { background: rgba(255,59,92,0.2); color: #ff8fa3; border: 1px solid rgba(255,59,92,0.45); }
     .tag-mf { background: rgba(0,230,118,0.2); color: #7ef9bd; border: 1px solid rgba(0,230,118,0.45); }
     .tag-df { background: rgba(41,121,255,0.2); color: #9ec2ff; border: 1px solid rgba(41,121,255,0.45); }
     .tag-all { background: rgba(255,179,0,0.2); color: #ffd166; border: 1px solid rgba(255,179,0,0.5); }
 
-    /* 우승 별 배지 */
+    /* 5진법 별 색상 (1회 별과 동일한 크기 고정) */
+    .star-gold {
+      color: #ffd166;
+      text-shadow: 0 0 6px rgba(255, 209, 102, 0.6);
+    }
+    .star-platinum {
+      color: #67e8f9;
+      text-shadow: 0 0 8px rgba(103, 232, 249, 0.8);
+    }
+    .star-diamond {
+      color: #7dd3fc;
+      text-shadow: 0 0 9px rgba(125, 211, 252, 0.9), 0 0 3px rgba(255, 255, 255, 0.85);
+    }
+    .star-rainbow {
+      background: linear-gradient(95deg, #fb7185 0%, #fbbf24 25%, #34d399 50%, #38bdf8 75%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 5px rgba(186, 230, 253, 0.6));
+    }
+
+    /* 닉네임 옆·팀카드·기록실 인라인 별 배지 (1회 별과 동일한 크기 고정) */
     .champ-stars {
       display: inline-flex;
       align-items: center;
-      padding: 1px 7px;
+      gap: 1px;
+      padding: 1px 5px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
+      line-height: 1.2;
       font-weight: 900;
-      letter-spacing: 0.04em;
-      color: #ffd166;
-      background: rgba(255, 179, 0, 0.18);
-      border: 1px solid rgba(255, 209, 102, 0.55);
-      text-shadow: 0 0 8px rgba(255, 179, 0, 0.65);
-      margin-left: 4px;
-      vertical-align: middle;
-    }
-
-    .team-badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      background: rgba(0, 210, 255, 0.16);
-      color: #6ce5ff;
-      border: 1px solid rgba(0, 210, 255, 0.45);
-      margin-left: 4px;
-      vertical-align: middle;
-    }
-    .team-badge.reserve {
-      background: rgba(255, 179, 0, 0.14);
-      color: #ffd166;
-      border-color: rgba(255, 179, 0, 0.4);
-    }
-    .team-badge.unassigned {
+      letter-spacing: 0.01em;
       background: rgba(255, 255, 255, 0.06);
-      color: var(--muted);
-      border-color: var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-left: 4px;
+      vertical-align: middle;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    /* 내 전용 등록 카드 */
+    /* 5진법 기준 안내 바 */
+    .tier-guide-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .tier-guide-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* 내 카드 좌우 분할 레이아웃 (왼쪽: 2x2 전적·현황, 오른쪽: 4줄 우승별 진열함) */
     .my-card-box {
       margin-top: 14px;
       padding: 14px;
@@ -154,55 +219,233 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .my-card-status-grid {
+    .my-card-split {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .my-card-split {
+        grid-template-columns: 1fr;
+      }
+    }
+    .my-card-left-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
-      margin-top: 10px;
-      font-size: 0.84rem;
+      align-content: stretch;
+    }
+    @media (max-width: 520px) {
+      .my-card-left-grid {
+        grid-template-columns: 1fr;
+      }
     }
     .my-stat-item {
       background: rgba(9, 13, 22, 0.58);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     .my-stat-label { color: var(--muted); font-size: 0.74rem; display: block; margin-bottom: 2px; }
 
-    /* 전체 등록선수 확인 영역 */
-    .player-search-bar { display: flex; gap: 8px; margin-bottom: 10px; }
-    .player-search-bar input { padding: 8px 12px; font-size: 0.88rem; }
-    .player-list-scroll {
-      max-height: 310px;
-      overflow-y: auto;
-      padding-right: 4px;
+    /* 오른쪽 우승별 진열함 (고정 4줄: 리그 / 챔피언스리그 / 월드컵 / 토너먼트) */
+    .trophy-showcase-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(9, 13, 22, 0.68);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
     }
-    .player-list-scroll::-webkit-scrollbar { width: 6px; }
-    .player-list-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 999px; }
-    .player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-    .player-chip {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      padding: 8px 10px; border-radius: 11px; background: var(--bg-card-2); border: 1px solid var(--border);
+    .trophy-showcase-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffd166;
+      margin-bottom: 6px;
     }
-    .player-chip.attending { border-color: rgba(0,210,255,0.42); background: rgba(0,210,255,0.06); }
-    .player-chip.assigned { border-color: rgba(0,210,255,0.7); background: rgba(0,210,255,0.12); }
-    .player-chip.is-mine { box-shadow: inset 0 0 0 1px rgba(0,230,118,0.55); }
-    .player-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
-    .player-name { font-weight: 700; font-size: 0.9rem; }
+    .trophy-showcase-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      justify-content: center;
+    }
+    .trophy-showcase-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(24, 34, 56, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem;
+    }
+    .trophy-mode-name {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .trophy-mode-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
 
-    .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; margin-top: 12px; }
+    .title-detail-btn {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      vertical-align: middle;
+    }
+    .title-detail-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      transform: none;
+    }
+
+    .team-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(0, 210, 255, 0.16);
+      color: #6ce5ff;
+      border: 1px solid rgba(0, 210, 255, 0.45);
+      margin-left: 4px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .team-badge.reserve {
+      background: rgba(255, 179, 0, 0.14);
+      color: #ffd166;
+      border-color: rgba(255, 179, 0, 0.4);
+    }
+    .team-badge.unassigned {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    /* 조별 순차 나열 섹션 */
+    .group-section-block {
+      margin-bottom: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(9, 13, 22, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .group-section-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 배정된 5인 팀 현황: PC 4열 고정 + 태블릿 2열 + 모바일 1열 반응형 */
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 1040px) {
+      .teams-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      .teams-grid {
+        grid-template-columns: 1fr;
+      }
+    }
     .team-box {
-      background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
     .team-box.my-team-box {
       border-color: rgba(0, 230, 118, 0.55);
       box-shadow: 0 0 0 1px rgba(0, 230, 118, 0.25);
     }
-    .team-box h4 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .team-summary { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
-    .team-member { padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,0.24); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; gap: 6px; }
+    .team-box h4 {
+      font-size: 0.92rem;
+      margin-bottom: 9px;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .team-title-name {
+      font-weight: 800;
+      line-height: 1.3;
+      min-width: 0;
+      word-break: keep-all;
+    }
+    .team-summary { font-size: 0.7rem; color: var(--muted); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .team-member {
+      height: 35px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.24);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      gap: 6px;
+      min-width: 0;
+    }
+    .team-member:last-child { margin-bottom: 0; }
+    .team-member-left {
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    .team-member-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .team-member-pos {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
     .team-member.mine-highlight { background: rgba(0, 230, 118, 0.14); border: 1px solid rgba(0, 230, 118, 0.45); font-weight: 700; }
 
     .groups-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 10px; }
@@ -219,11 +462,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.88rem; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: center; }
-    th { color: var(--muted); font-size: 0.78rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.85rem; }
+    th, td { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: center; }
+    th { color: var(--muted); font-size: 0.76rem; }
+    th.sortable { cursor: pointer; user-select: none; transition: color 0.15s ease; }
+    th.sortable:hover { color: var(--text); }
+    th.sortable.active-sort { color: var(--accent); font-weight: 800; }
     td.left, th.left { text-align: left; }
     tr.my-team-row { background: rgba(0, 230, 118, 0.12); }
     tr.qualify-row td:first-child { border-left: 3px solid #00e676; }
@@ -237,7 +485,6 @@
     .score-inputs { display: flex; align-items: center; gap: 6px; }
     .score-inputs input { width: 50px; text-align: center; padding: 5px; font-weight: 700; }
 
-    /* 토너먼트 대진표 트리 레이아웃 */
     .bracket-scroll { overflow-x: auto; padding: 10px 4px 16px; }
     .bracket-tree {
       display: flex;
@@ -347,6 +594,26 @@
       flex-wrap: wrap;
       gap: 10px;
     }
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .filter-tab-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .filter-tab-btn.active {
+      background: rgba(0, 210, 255, 0.18);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 800;
+    }
     .hall-item {
       padding: 10px 12px;
       border-radius: 12px;
@@ -359,6 +626,13 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .records-scroll {
+      max-height: 380px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+    .records-scroll::-webkit-scrollbar { width: 6px; }
+    .records-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 999px; }
     .hint { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
@@ -368,9 +642,9 @@
       <div class="title-wrap">
         <h1>
           <span>프리스타일풋볼2 · 5인 매치</span>
-          <span id="eventTierBadge" class="casual-pill">친목 매치 모드</span>
+          <span id="eventTierBadge" class="casual-pill" style="display:none;"></span>
         </h1>
-        <p>선수 등록 · 내 실시간 성적/배정 확인 · 월드컵 조별리그 &amp; 결선 토너먼트 · 공식 대회 별(★) 명예</p>
+        <p>선수 등록 · 내 카드 누적/실시간 전적 확인 · 매치/대회 모드 · 선수 기록실 &amp; 공식 별</p>
       </div>
       <div class="header-actions">
         <span id="dbStatusBadge" class="badge-status">실시간 서버 연결 중...</span>
@@ -382,42 +656,46 @@
     <div id="adminPanel" class="admin-panel">
       <div class="card-title">
         <span>방장 전용 운영 패널</span>
-        <button class="danger" onclick="resetMatchData()">현재 회차 초기화 (명단/별 기록 유지)</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="resetCumulativeStats()">누적 참여/전적 초기화</button>
+          <button class="danger" onclick="resetMatchData()">현재 회차 초기화</button>
+        </div>
       </div>
 
       <div class="admin-grid">
         <div>
           <label style="margin-top:0;">대회 구분 (친목 vs 공식 대회)</label>
           <select id="adminEventTier" onchange="onAdminSelectChange()">
-            <option value="casual">가벼운 친목 매치 (별 수여 없음)</option>
-            <option value="official">🏆 공식 대회 개최 (우승 시 ★ 수여)</option>
+            <option value="casual">친목 모드 (전 모드 선택 가능)</option>
+            <option value="official">🏆 공식 대회 모드 (대회 4종 · 우승 시 별 수여)</option>
           </select>
         </div>
 
         <div id="editionWrap" style="display:none;">
-          <label style="margin-top:0;">공식 대회 회차</label>
-          <input id="adminEditionInput" type="number" min="1" value="1" />
+          <label style="margin-top:0;">공식 대회명 (미입력 시 모드별 회차 자동 표기)</label>
+          <input id="adminTournamentTitleInput" type="text" placeholder="예: 프리스타일풋볼2배 월드컵" />
         </div>
 
         <div>
           <label style="margin-top:0;">진행 방식 선택</label>
           <select id="adminMatchFormat" onchange="onAdminSelectChange()">
-            <option value="friendly">친선전 (팀당 최대 판수 지정)</option>
-            <option value="league">리그전 (단일 풀리그)</option>
-            <option value="worldcup">월드컵 모드 (4팀 1조 → 상위 2팀 토너먼트)</option>
+            <option value="friendly">친선모드 (상대별 지정 판수 맞대결)</option>
+            <option value="league">리그모드 (단일 풀리그)</option>
+            <option value="champions">챔피언스리그모드 (풀리그 → 상위팀 토너먼트)</option>
+            <option value="worldcup">월드컵모드 (4팀 1조 → 상위 2팀 토너먼트)</option>
             <option value="tournament">토너먼트 (단판 토너먼트)</option>
           </select>
         </div>
 
         <div id="friendlyOptionsWrap">
-          <label style="margin-top:0;">친선전 팀당 최대 판수 &amp; 조 분할</label>
+          <label style="margin-top:0;">친선모드 상대별 맞대결 판수 &amp; 조 분할</label>
           <div style="display:flex; gap:6px;">
             <select id="adminMaxGames">
-              <option value="1">최대 1판</option>
-              <option value="2">최대 2판</option>
-              <option value="3" selected>최대 3판</option>
-              <option value="4">최대 4판</option>
-              <option value="5">최대 5판</option>
+              <option value="1" selected>상대별 1판씩 (1회전)</option>
+              <option value="2">상대별 2판씩 (2회전)</option>
+              <option value="3">상대별 3판씩 (3회전)</option>
+              <option value="4">상대별 4판씩 (4회전)</option>
+              <option value="5">상대별 5판씩 (5회전)</option>
             </select>
             <select id="adminFriendlyGroupMode">
               <option value="auto">자동 조 분할 (6팀↑ 4팀씩)</option>
@@ -438,87 +716,146 @@
       <div class="admin-actions">
         <button class="primary" onclick="executeSchedule('new')">① 새 팀 배정 및 일정 만들기</button>
         <button class="success" onclick="executeSchedule('keep')">② 현재 팀 유지하고 일정 만들기</button>
-        <button onclick="copyTeamsText()">카톡 공유용 팀 명단 복사</button>
+        <button onclick="saveTeamsImagePng()">카톡 공유용 팀 명단 PNG 저장</button>
+      </div>
+
+      <div class="admin-actions" style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,179,0,0.22);">
+        <span style="font-size:0.82rem; color:#ffd166; font-weight:800;">⚡ 테스트 빠른 진행:</span>
+        <button onclick="generateTestPlayers(1)">+1명</button>
+        <button onclick="generateTestPlayers(5)">+5명</button>
+        <button onclick="generateTestPlayers(10)">+10명</button>
+        <button onclick="generateTestPlayers(20)">+20명</button>
+        <button class="danger" onclick="clearTestPlayers()">테스트선수 삭제</button>
+        <button class="success" onclick="autoFillMatchScores()">테스트 점수 자동 입력</button>
+        <button class="gold" onclick="autoSimulateToChampion()">우승까지 다이렉트 진행</button>
       </div>
       <p class="hint">
-        • <strong>① 새 팀 배정</strong>은 참여 인원을 새로 섞어 5인 팀과 선택한 방식의 일정만 생성합니다.<br/>
-        • <strong>② 현재 팀 유지</strong>는 기존 팀 구성은 그대로 두고 선택한 진행 방식(예: 친선전 → 월드컵/토너먼트)의 일정만 새로 만듭니다.
+        • <strong>순위 산정 기준</strong>: 승점(승3·무1·패0) → 득실차 → 다득점 → 승자승(동률 팀 간 맞대결 우위) → 다승 순으로 자동 정렬됩니다.
       </p>
     </div>
 
-    <div class="grid-2">
-      <!-- 1. 내 선수 등록 & 내 등록 카드 -->
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-title">
-          <span>내 선수 등록 / 내 카드 관리</span>
-          <span id="editingBadge" style="display:none;" class="team-badge reserve">방장 수정 중</span>
-        </div>
-
-        <label for="playerName">닉네임</label>
-        <input id="playerName" type="text" placeholder="인게임 또는 카톡 닉네임 입력" />
-
-        <label>가능 포지션 (복수 선택 가능 · 3개 모두 선택 시 올라운더)</label>
-        <div class="pos-group">
-          <button type="button" id="btn-FW" class="pos-btn" onclick="togglePos('FW')">공격수 (빨강)</button>
-          <button type="button" id="btn-MF" class="pos-btn" onclick="togglePos('MF')">미드필더 (초록)</button>
-          <button type="button" id="btn-DF" class="pos-btn" onclick="togglePos('DF')">수비수 (파랑)</button>
-        </div>
-
-        <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="primary" onclick="savePlayer()">내 선수 등록 / 저장</button>
-          <button onclick="claimMyCardByNickname()">내 닉네임 카드 불러오기</button>
-          <button onclick="clearForm()">입력 초기화</button>
-        </div>
-
-        <!-- 등록 후 보이는 내 전용 카드 -->
-        <div id="myRegisteredCard" class="my-card-box"></div>
-      </div>
-
-      <!-- 2. 전체 등록선수 확인 영역 -->
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-title">
-          <span>전체 등록선수 확인 (<span id="attendCount">0</span>명 참여 / 총 <span id="totalCount">0</span>명)</span>
-        </div>
-        <div class="player-search-bar">
-          <input id="playerSearchInput" type="text" placeholder="전체 등록선수 닉네임 검색..." oninput="renderAll()" />
-        </div>
-        <div class="player-list-scroll">
-          <div id="playerList" class="player-list"></div>
-        </div>
-        <p class="hint">일반 모드에서는 다른 선수 카드를 눌러 수정할 수 없습니다. 공식 대회 우승자는 닉네임 옆에 황금 별(★)이 표시됩니다.</p>
-      </div>
-    </div>
-
-    <!-- 배정된 5인 팀 현황 -->
+    <!-- 1. 내 선수 등록 & 내 카드 관리 -->
     <div class="card">
       <div class="card-title">
-        <span>배정된 5인 팀 현황</span>
-        <span id="subCountInfo" class="hint" style="margin:0;"></span>
+        <span>내 선수 등록 / 내 카드 관리 (<span id="attendCount">0</span>명 참여 중)</span>
       </div>
-      <div id="teamsContainer" class="teams-grid"></div>
+
+      <label for="playerName">닉네임</label>
+      <input id="playerName" type="text" placeholder="인게임 또는 카톡 닉네임 입력" />
+
+      <label>가능 포지션 (복수 선택 가능 · 3개 모두 선택 시 올라운더)</label>
+      <div class="pos-group">
+        <button type="button" id="btn-FW" class="pos-btn" onclick="togglePos('FW')">공격수 (빨강)</button>
+        <button type="button" id="btn-MF" class="pos-btn" onclick="togglePos('MF')">미드필더 (초록)</button>
+        <button type="button" id="btn-DF" class="pos-btn" onclick="togglePos('DF')">수비수 (파랑)</button>
+      </div>
+
+      <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="primary" onclick="savePlayer()">내 선수 등록 / 저장</button>
+        <button onclick="claimMyCardByNickname()">내 닉네임 카드 불러오기</button>
+        <button onclick="clearForm()">입력 초기화</button>
+      </div>
+
+      <!-- 등록 후 보이는 내 전용 카드 -->
+      <div id="myRegisteredCard" class="my-card-box"></div>
     </div>
 
-    <!-- 현재 진행 중인 매치/대회 영역 -->
-    <div class="card">
+    <!-- 2. 배정된 5인 팀 현황 (일반모드: 배정 후 노출 / 방장모드: 상시 노출) -->
+    <div id="teamsSectionCard" class="card" style="display:none;">
+      <div class="card-title">
+        <span>배정된 팀 현황 (4열 · 조별 순차 나열)</span>
+        <span id="subCountInfo" class="hint" style="margin:0;"></span>
+      </div>
+      <div id="teamsContainer"></div>
+      <div class="tier-guide-bar">
+        <span style="color:var(--text); font-weight:800;">별 승급 기준 (5진법 · 크기 동일):</span>
+        <span class="tier-guide-chip"><span class="star-gold">★</span> 골드 (1회 · 1~4개)</span>
+        <span class="tier-guide-chip"><span class="star-platinum">★</span> 플래티넘 (5회=골드5)</span>
+        <span class="tier-guide-chip"><span class="star-diamond">★</span> 다이아 (25회=플래티넘5)</span>
+        <span class="tier-guide-chip"><span class="star-rainbow">★</span> 무지개 (125회=다이아5)</span>
+        <span style="margin-left:2px;">예: 23회 = 플래티넘 4개 + 골드 3개</span>
+      </div>
+    </div>
+
+    <!-- 3. 현재 진행 중인 매치/대회 영역 (일반모드: 배정 후 노출 / 방장모드: 상시 노출) -->
+    <div id="competitionSectionCard" class="card" style="display:none;">
       <div class="card-title">
         <span id="activeCompetitionTitle">진행 중인 매치 / 대회</span>
         <span id="activeCompetitionMeta" class="hint" style="margin:0;"></span>
       </div>
 
-      <!-- 공식 대회 진행 시 배너 및 우승 확정 버튼 -->
       <div id="officialBannerArea"></div>
-
-      <!-- 동적 렌더링: 친선전 / 리그전 / 월드컵 / 토너먼트 -->
       <div id="competitionBody"></div>
     </div>
 
-    <!-- 역대 공식 대회 우승 기록 (명예의 전당) -->
+    <!-- 4. 선수 기록실 (기본 접힘 · 클릭 시 펼침) -->
     <div class="card">
-      <div class="card-title">
-        <span>🏆 역대 공식 대회 우승 기록 (명예의 전당)</span>
-        <span class="hint" style="margin:0;">공식 대회 우승 시 선수 카드에 ★이 영구 부여됩니다</span>
+      <div class="card-title collapsible-header" onclick="toggleSectionCollapse('records')">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>📊 선수 기록실</span>
+          <span id="recordsSummaryBadge" class="team-badge unassigned">등록 0명</span>
+        </div>
+        <button type="button" id="recordsCollapseBtn" class="collapse-toggle-btn">펼치기 ▾</button>
       </div>
-      <div id="hallOfFameContainer"></div>
+
+      <div id="recordsCollapsibleBody" class="collapsible-body" style="display:none;">
+        <div class="tier-guide-bar" style="margin-top:0; margin-bottom:10px;">
+          <span style="color:var(--text); font-weight:800;">별 승급 기준 (5진법 · 크기 동일):</span>
+          <span class="tier-guide-chip"><span class="star-gold">★</span> 골드 (1회 · 1~4개)</span>
+          <span class="tier-guide-chip"><span class="star-platinum">★</span> 플래티넘 (5회=골드5)</span>
+          <span class="tier-guide-chip"><span class="star-diamond">★</span> 다이아 (25회=플래티넘5)</span>
+          <span class="tier-guide-chip"><span class="star-rainbow">★</span> 무지개 (125회=다이아5)</span>
+          <span style="margin-left:2px;">예: 23회 = 플래티넘 4개 + 골드 3개</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <span id="recordSortStatus" class="team-badge unassigned">정렬: 누적 참여 많은 순</span>
+          <button type="button" style="padding:5px 10px; font-size:0.78rem;" onclick="resetRecordSort()">이름순 정렬</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <input id="recordSearchInput" type="text" placeholder="선수 닉네임 검색..." oninput="renderRecordsRoom()" />
+        </div>
+        <div class="records-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th id="thName" class="left sortable" onclick="resetRecordSort()">선수 (이름순)</th>
+                <th id="thStars" class="sortable" onclick="cycleRecordSort('stars')">공식 별 ↕</th>
+                <th id="thEntries" class="sortable active-sort" onclick="cycleRecordSort('entries')">누적 참여(경기) ▼</th>
+                <th id="thTeamRecord" class="sortable" onclick="cycleRecordSort('teamRecord')">소속팀 전적(승·무·패) ↕</th>
+                <th class="left">우승 횟수 / 내역</th>
+                <th id="recordAdminTh" style="display:none;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody"></tbody>
+          </table>
+        </div>
+        <p class="hint">
+          • <strong>누적 참여(경기)</strong> 클릭 시: 많은 순(▼) → 적은 순(▲) → 이름순으로 돌아갑니다.<br/>
+          • 공식 우승 전적이 3회 이상이면 모드별 횟수로 요약되며, <strong>상세보기</strong>를 누르면 회차별 목록이 펼쳐집니다.
+        </p>
+      </div>
+    </div>
+
+    <!-- 5. 역대 공식 대회 우승 기록 (명예의 전당 · 기본 접힘 · 클릭 시 펼침) -->
+    <div class="card">
+      <div class="card-title collapsible-header" onclick="toggleSectionCollapse('hof')">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>🏆 역대 공식 대회 우승 기록 (명예의 전당)</span>
+          <span id="hofSummaryBadge" class="team-badge unassigned">우승 기록 0건</span>
+        </div>
+        <button type="button" id="hofCollapseBtn" class="collapse-toggle-btn">펼치기 ▾</button>
+      </div>
+
+      <div id="hofCollapsibleBody" class="collapsible-body" style="display:none;">
+        <div class="filter-tabs" id="hofFilterTabs">
+          <button type="button" class="filter-tab-btn active" onclick="setHallFilter('all')">전체</button>
+          <button type="button" class="filter-tab-btn" onclick="setHallFilter('worldcup')">월드컵</button>
+          <button type="button" class="filter-tab-btn" onclick="setHallFilter('champions')">챔피언스리그</button>
+          <button type="button" class="filter-tab-btn" onclick="setHallFilter('league')">리그</button>
+          <button type="button" class="filter-tab-btn" onclick="setHallFilter('tournament')">토너먼트</button>
+        </div>
+        <div id="hallOfFameContainer"></div>
+      </div>
     </div>
   </div>
 
@@ -538,18 +875,44 @@
     };
 
     const ADMIN_PASSCODE = "6694";
-    const STORAGE_KEY = "fsf2_friendly_v6";
-    const MY_PLAYER_KEY = "fsf2_my_player_id_v6";
+    const STORAGE_KEY = "fsf2_friendly_v26";
+    const MY_PLAYER_KEY = "fsf2_my_player_id_v26";
     const DOC_PATH = ["fsf2_friendly_room", "main_state"];
+
+    const CLUB_NAME_POOL_PRIMARY = [
+      "멘체스터도시", "멘체스터유나이티두", "첼리", "바르셀로냐",
+      "아틀레티코코 마드리드", "레알마드리도", "유벤투스타", "아약스다",
+      "리버풀스", "토트넘스", "아스날리", "뉴캐슬리",
+      "브라이튼온", "에이씨밀라노", "인터밀라노", "나폴리아",
+      "로마타", "라치오나", "바이에른뮌헨스", "도르트문트트",
+      "레버쿠젠스", "라이프치히히", "파리생제르맹스", "올랭피크리옹스",
+      "마르세유타", "모나코코", "벤피카타", "포르투갈로",
+      "스포르팅스", "세비야타", "비야레알로", "아스톤빌라라"
+    ];
+
+    const CLUB_NAME_POOL_EXTRA = [
+      "웨스트햄스", "에버튼온", "울버햄튼온", "레스터도시",
+      "리즈유나이티두", "발렌시아아", "소시에다드드", "빌바오오",
+      "베티스스", "피오렌티나아", "아탈란타타", "볼로냐냐",
+      "프랑크푸르트트", "슈투트가르트트", "볼프스부르크크", "페예노르트트",
+      "아인트호벤스", "셀틱스", "레인저스스", "갈라타사라이이",
+      "페네르바체체", "보카주니어스스", "리버플레이트트", "플라멩구구",
+      "산토스스", "팔메이라스스", "브렌트포드드", "풀럼스"
+    ];
 
     let isAdmin = false;
     let selectedPositions = [];
-    let editingPlayerId = null;
     let myPlayerId = loadMyPlayerId();
     let state = loadLocalState();
     let db = null;
     let docRef = null;
     let isRemoteReady = false;
+
+    let recordSortMode = "entries_desc";
+    let isRecordsExpanded = false;
+    let isHofExpanded = false;
+    let hofFilterMode = "all";
+    const expandedTitlePlayers = new Set();
 
     function loadMyPlayerId() {
       try { return localStorage.getItem(MY_PLAYER_KEY) || null; } catch (e) { return null; }
@@ -572,20 +935,33 @@
     }
 
     function normalizeState(raw) {
-      const validFormats = ["friendly", "league", "worldcup", "tournament"];
+      const validFormats = ["friendly", "league", "champions", "worldcup", "tournament"];
+      const tier = raw?.eventTier === "official" ? "official" : "casual";
+      let fmt = validFormats.includes(raw?.activeFormat) ? raw.activeFormat : "friendly";
+      if (tier === "official" && fmt === "friendly") fmt = "league";
+
       return {
         players: Array.isArray(raw?.players) ? raw.players.map(p => ({
           ...p,
+          isTest: Boolean(p.isTest),
           titles: Array.isArray(p.titles) ? p.titles : [],
-          stars: typeof p.stars === "number" ? p.stars : (Array.isArray(p.titles) ? p.titles.length : 0)
+          stars: typeof p.stars === "number" ? p.stars : (Array.isArray(p.titles) ? p.titles.length : 0),
+          entries: Number(p.entries) || 0,
+          teamW: Number(p.teamW) || 0,
+          teamD: Number(p.teamD) || 0,
+          teamL: Number(p.teamL) || 0
         })) : [],
         teams: Array.isArray(raw?.teams) ? raw.teams : [],
         reservePlayers: Array.isArray(raw?.reservePlayers) ? raw.reservePlayers : [],
-        eventTier: raw?.eventTier === "official" ? "official" : "casual",
-        officialEdition: Number(raw?.officialEdition) >= 1 ? Number(raw.officialEdition) : 1,
+        eventTier: tier,
+        officialCustomTitle: typeof raw?.officialCustomTitle === "string" ? raw.officialCustomTitle : "",
         officialAwarded: Boolean(raw?.officialAwarded),
-        activeFormat: validFormats.includes(raw?.activeFormat) ? raw.activeFormat : "friendly",
-        maxFriendlyGames: Number(raw?.maxFriendlyGames) >= 1 ? Number(raw.maxFriendlyGames) : 3,
+        activeFormat: fmt,
+        maxFriendlyGames: Number(raw?.maxFriendlyGames) >= 1 ? Number(raw?.maxFriendlyGames) : 1,
+        batchKey: raw?.batchKey || "",
+        matchResultLedger: raw?.matchResultLedger && typeof raw.matchResultLedger === "object" && !Array.isArray(raw.matchResultLedger)
+          ? raw.matchResultLedger
+          : {},
         groups: Array.isArray(raw?.groups) ? raw.groups : [],
         friendlyMatches: Array.isArray(raw?.friendlyMatches) ? raw.friendlyMatches : [],
         leagueMatches: Array.isArray(raw?.leagueMatches) ? raw.leagueMatches : [],
@@ -607,16 +983,200 @@
       return Math.max(Number(p.stars) || 0, Array.isArray(p.titles) ? p.titles.length : 0);
     }
 
+    // 5진법 승급 분해 (1회=골드, 5회=플래티넘, 25회=다이아, 125회=무지개)
+    function decomposeBase5Stars(count) {
+      const n = Math.max(0, Number(count) || 0);
+      if (n <= 0) return [];
+      const rainbow = Math.floor(n / 125);
+      const rem1 = n % 125;
+      const diamond = Math.floor(rem1 / 25);
+      const rem2 = rem1 % 25;
+      const platinum = Math.floor(rem2 / 5);
+      const gold = rem2 % 5;
+
+      const list = [];
+      for (let i = 0; i < rainbow; i++) list.push({ type: "rainbow", label: "무지개별 (125회 단위)" });
+      for (let i = 0; i < diamond; i++) list.push({ type: "diamond", label: "다이아별 (25회 단위)" });
+      for (let i = 0; i < platinum; i++) list.push({ type: "platinum", label: "플래티넘별 (5회 단위)" });
+      for (let i = 0; i < gold; i++) list.push({ type: "gold", label: "골드별 (1회 단위)" });
+      return list;
+    }
+
+    function getStarColorClass(type) {
+      if (type === "rainbow") return "star-rainbow";
+      if (type === "diamond") return "star-diamond";
+      if (type === "platinum") return "star-platinum";
+      return "star-gold";
+    }
+
+    function formatStarBreakdownSummary(count) {
+      const n = Math.max(0, Number(count) || 0);
+      if (n <= 0) return "0회";
+      const rainbow = Math.floor(n / 125);
+      const rem1 = n % 125;
+      const diamond = Math.floor(rem1 / 25);
+      const rem2 = rem1 % 25;
+      const platinum = Math.floor(rem2 / 5);
+      const gold = rem2 % 5;
+
+      const parts = [];
+      if (rainbow > 0) parts.push(`무지개 ${rainbow}`);
+      if (diamond > 0) parts.push(`다이아 ${diamond}`);
+      if (platinum > 0) parts.push(`플래티넘 ${platinum}`);
+      if (gold > 0) parts.push(`골드 ${gold}`);
+      return parts.join(" + ");
+    }
+
+    function renderStarsForCount(count, titleText = "") {
+      const n = Math.max(0, Number(count) || 0);
+      if (n <= 0) return "";
+      const starsList = decomposeBase5Stars(n);
+      const inner = starsList.map(s => `<span class="${getStarColorClass(s.type)}">★</span>`).join("");
+      return `<span class="champ-stars" title="${titleText}">${inner}</span>`;
+    }
+
     function renderStarsBadge(playerOrId) {
       const count = getPlayerStarCount(playerOrId);
       if (count <= 0) return "";
-      const starsStr = count <= 6 ? "★".repeat(count) : `★×${count}`;
       const pObj = typeof playerOrId === "string" ? state.players.find(x => x.id === playerOrId) : playerOrId;
+      const breakdown = formatStarBreakdownSummary(count);
       const tip = pObj && Array.isArray(pObj.titles) && pObj.titles.length > 0
-        ? pObj.titles.join(", ")
-        : `공식 대회 ${count}회 우승`;
-      return `<span class="champ-stars" title="${tip}">${starsStr}</span>`;
+        ? `${pObj.titles.join(", ")} · ${breakdown} (총 ${count}회)`
+        : `${breakdown} (총 ${count}회 우승)`;
+      return renderStarsForCount(count, tip);
     }
+
+    // 선수별 대회(리그 / 챔피언스리그 / 월드컵 / 토너먼트) 우승 횟수 집계
+    function getModeWinCountsByPlayer(player) {
+      const counts = { league: 0, champions: 0, worldcup: 0, tournament: 0 };
+      const titles = Array.isArray(player?.titles) ? player.titles : [];
+
+      titles.forEach(t => {
+        if (t.includes("챔피언스리그")) counts.champions++;
+        else if (t.includes("월드컵")) counts.worldcup++;
+        else if (t.includes("토너먼트")) counts.tournament++;
+        else if (t.includes("리그")) counts.league++;
+      });
+
+      const knownSum = counts.league + counts.champions + counts.worldcup + counts.tournament;
+      const total = getPlayerStarCount(player);
+      if (total > knownSum && Array.isArray(state.hallOfFame)) {
+        const pName = player?.name;
+        const leftover = total - knownSum;
+        let matched = 0;
+        for (const h of state.hallOfFame) {
+          if (matched >= leftover) break;
+          if (Array.isArray(h.members) && h.members.includes(pName)) {
+            const fmt = h.format || "worldcup";
+            if (counts[fmt] !== undefined) {
+              counts[fmt]++;
+              matched++;
+            }
+          }
+        }
+      }
+      return counts;
+    }
+
+    // 오른쪽 영역 우승별 진열함 (고정 4줄)
+    function renderTrophyShowcaseHTML(player) {
+      const mCounts = getModeWinCountsByPlayer(player);
+      const rows = [
+        { key: "league", label: "리그", count: mCounts.league },
+        { key: "champions", label: "챔피언스리그", count: mCounts.champions },
+        { key: "worldcup", label: "월드컵", count: mCounts.worldcup },
+        { key: "tournament", label: "토너먼트", count: mCounts.tournament }
+      ];
+
+      const rowsHtml = rows.map(r => {
+        const hasWin = r.count > 0;
+        const tip = hasWin ? `${r.label} ${r.count}회 우승 (${formatStarBreakdownSummary(r.count)})` : `${r.label} 우승 기록 없음`;
+        const starsBadge = hasWin ? renderStarsForCount(r.count, tip) : "";
+        const countLabel = hasWin
+          ? `<span style="font-size:0.74rem; color:#ffd166; font-weight:800;">${r.count}회</span>`
+          : `<span class="hint" style="margin:0; font-size:0.74rem;">-</span>`;
+
+        return `
+          <div class="trophy-showcase-row">
+            <span class="trophy-mode-name">${r.label}</span>
+            <span class="trophy-mode-stars">
+              ${starsBadge}
+              ${countLabel}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="trophy-showcase-box">
+          <div class="trophy-showcase-title">우승별 진열함</div>
+          <div class="trophy-showcase-list">${rowsHtml}</div>
+        </div>
+      `;
+    }
+
+    function summarizeTitlesText(titles, isExpanded = false) {
+      if (!Array.isArray(titles) || titles.length === 0) return "-";
+      if (titles.length <= 2 || isExpanded) {
+        return titles.join(", ");
+      }
+      const modeCounts = {};
+      titles.forEach(t => {
+        let label = "기타 대회";
+        if (t.includes("월드컵")) label = "월드컵";
+        else if (t.includes("챔피언스리그")) label = "챔피언스리그";
+        else if (t.includes("리그")) label = "리그";
+        else if (t.includes("토너먼트")) label = "토너먼트";
+        else {
+          const cleaned = t.replace(/^제\s*\d+\s*회\s*/, "").replace(/\s*우승$/, "").trim();
+          if (cleaned) label = cleaned;
+        }
+        modeCounts[label] = (modeCounts[label] || 0) + 1;
+      });
+      return Object.entries(modeCounts).map(([k, v]) => `${k} ${v}회`).join(" · ");
+    }
+
+    window.toggleTitleDetail = function (event, playerId) {
+      event.stopPropagation();
+      if (expandedTitlePlayers.has(playerId)) expandedTitlePlayers.delete(playerId);
+      else expandedTitlePlayers.add(playerId);
+      renderRecordsRoom();
+    };
+
+    window.toggleSectionCollapse = function (sectionKey) {
+      if (sectionKey === "records") {
+        isRecordsExpanded = !isRecordsExpanded;
+      } else if (sectionKey === "hof") {
+        isHofExpanded = !isHofExpanded;
+      }
+      applySectionCollapseUI();
+    };
+
+    function applySectionCollapseUI() {
+      const recBody = document.getElementById("recordsCollapsibleBody");
+      const recBtn = document.getElementById("recordsCollapseBtn");
+      if (recBody && recBtn) {
+        recBody.style.display = isRecordsExpanded ? "block" : "none";
+        recBtn.textContent = isRecordsExpanded ? "접기 ▴" : "펼치기 ▾";
+      }
+
+      const hofBody = document.getElementById("hofCollapsibleBody");
+      const hofBtn = document.getElementById("hofCollapseBtn");
+      if (hofBody && hofBtn) {
+        hofBody.style.display = isHofExpanded ? "block" : "none";
+        hofBtn.textContent = isHofExpanded ? "접기 ▴" : "펼치기 ▾";
+      }
+    }
+
+    window.setHallFilter = function (mode) {
+      hofFilterMode = mode;
+      const tabNames = ["all", "worldcup", "champions", "league", "tournament"];
+      const btns = document.querySelectorAll("#hofFilterTabs .filter-tab-btn");
+      btns.forEach((btn, idx) => {
+        btn.classList.toggle("active", tabNames[idx] === mode);
+      });
+      renderHallOfFame();
+    };
 
     function setStatusBadge(text, isLive = false) {
       const el = document.getElementById("dbStatusBadge");
@@ -672,8 +1232,332 @@
       }
     }
 
+    window.resetRecordSort = function () {
+      recordSortMode = "name";
+      renderRecordsRoom();
+    };
+
+    window.cycleRecordSort = function (col) {
+      if (col === "stars") {
+        recordSortMode = recordSortMode === "stars_desc" ? "entries_desc" : "stars_desc";
+      } else if (col === "entries") {
+        if (recordSortMode === "entries_desc") recordSortMode = "entries_asc";
+        else if (recordSortMode === "entries_asc") recordSortMode = "name";
+        else recordSortMode = "entries_desc";
+      } else if (col === "teamRecord") {
+        if (recordSortMode === "wins_desc") recordSortMode = "losses_desc";
+        else if (recordSortMode === "losses_desc") recordSortMode = "entries_desc";
+        else recordSortMode = "wins_desc";
+      }
+      renderRecordsRoom();
+    };
+
+    function recomputeCumulativeStatsFromLedger() {
+      const tally = {};
+      Object.values(state.matchResultLedger || {}).forEach(entry => {
+        if (!entry) return;
+        const applyMembers = (members, res) => {
+          (members || []).forEach(m => {
+            const keyId = m.id || m.name;
+            if (!keyId) return;
+            if (!tally[keyId]) tally[keyId] = { w: 0, d: 0, l: 0 };
+            if (res === "W") tally[keyId].w += 1;
+            else if (res === "D") tally[keyId].d += 1;
+            else if (res === "L") tally[keyId].l += 1;
+          });
+        };
+        applyMembers(entry.homeMembers, entry.homeRes);
+        applyMembers(entry.awayMembers, entry.awayRes);
+      });
+
+      state.players.forEach(p => {
+        const rec = tally[p.id] || tally[p.name] || { w: 0, d: 0, l: 0 };
+        p.teamW = rec.w;
+        p.teamD = rec.d;
+        p.teamL = rec.l;
+        p.entries = rec.w + rec.d + rec.l;
+      });
+    }
+
+    function syncMatchResultSnapshot(uniqueMatchKey, homeId, awayId, hsStr, asStr) {
+      if (!state.matchResultLedger || typeof state.matchResultLedger !== "object") {
+        state.matchResultLedger = {};
+      }
+
+      if (hsStr === "" || asStr === "" || hsStr === null || asStr === null) {
+        delete state.matchResultLedger[uniqueMatchKey];
+        recomputeCumulativeStatsFromLedger();
+        return;
+      }
+
+      const homeTeam = state.teams.find(t => t.id === homeId);
+      const awayTeam = state.teams.find(t => t.id === awayId);
+      if (!homeTeam || !awayTeam) return;
+
+      const hs = Number(hsStr);
+      const as = Number(asStr);
+
+      let homeRes = "D";
+      let awayRes = "D";
+      if (hs > as) {
+        homeRes = "W"; awayRes = "L";
+      } else if (hs < as) {
+        homeRes = "L"; awayRes = "W";
+      }
+
+      state.matchResultLedger[uniqueMatchKey] = {
+        homeRes,
+        awayRes,
+        homeMembers: (homeTeam.members || []).map(m => ({ id: m.id, name: m.name })),
+        awayMembers: (awayTeam.members || []).map(m => ({ id: m.id, name: m.name }))
+      };
+
+      recomputeCumulativeStatsFromLedger();
+    }
+
+    window.resetCumulativeStats = function () {
+      if (!isAdmin) return;
+      if (!confirm("모든 선수의 누적 참여 경기 수와 소속팀 승·무·패 전적을 0으로 초기화할까요? (공식 별 및 명예의 전당은 유지됩니다)")) return;
+      state.matchResultLedger = {};
+      recomputeCumulativeStatsFromLedger();
+      saveState();
+    };
+
+    window.generateTestPlayers = function (count = 20) {
+      if (!isAdmin) return;
+      const posPresets = [["FW"], ["MF"], ["DF"], ["FW", "MF"], ["MF", "DF"], ["FW", "MF", "DF"]];
+      const existingTestNums = state.players
+        .filter(p => p.isTest)
+        .map(p => parseInt((p.name.match(/(\d+)$/) || [0, 0])[1], 10) || 0);
+      let nextNum = (existingTestNums.length > 0 ? Math.max(...existingTestNums) : 0) + 1;
+
+      for (let i = 0; i < count; i++) {
+        const num = nextNum++;
+        state.players.push({
+          id: "test_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 5),
+          name: `테스트선수${num}`,
+          positions: posPresets[i % posPresets.length],
+          attending: true,
+          isTest: true,
+          stars: 0,
+          titles: [],
+          entries: 0,
+          teamW: 0,
+          teamD: 0,
+          teamL: 0
+        });
+      }
+      saveState();
+    };
+
+    window.clearTestPlayers = function () {
+      if (!isAdmin) return;
+      const testCount = state.players.filter(p => p.isTest).length;
+      if (testCount === 0) {
+        alert("삭제할 테스트선수가 없습니다.");
+        return;
+      }
+      if (!confirm(`테스트선수 ${testCount}명을 모두 삭제할까요?`)) return;
+      state.players = state.players.filter(p => !p.isTest);
+      saveState();
+    };
+
+    function getChampionsQualifyCount(totalTeams) {
+      if (totalTeams >= 32) return 16;
+      if (totalTeams >= 16) return 8;
+      if (totalTeams >= 8) return 4;
+      if (totalTeams >= 4) return 2;
+      return 0;
+    }
+
+    function buildSeededQualifiersFromRows(sortedRows, cutCount) {
+      const topRows = sortedRows.slice(0, cutCount);
+      const topTeams = topRows
+        .map(r => state.teams.find(t => t.id === r.id))
+        .filter(Boolean);
+
+      if (topTeams.length < 2) return [];
+      const seeded = [];
+      const half = Math.floor(topTeams.length / 2);
+      for (let i = 0; i < half; i++) {
+        seeded.push(topTeams[i]);
+        seeded.push(topTeams[topTeams.length - 1 - i]);
+      }
+      return seeded;
+    }
+
+    function randomLeagueScorePair() {
+      const pool = [
+        [3, 0], [2, 1], [1, 2], [0, 3], [1, 1],
+        [4, 2], [2, 4], [3, 1], [1, 3], [2, 2], [1, 0], [0, 1]
+      ];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function randomKnockoutWinLoss() {
+      const winPairs = [[3, 1], [2, 1], [4, 2], [3, 2], [2, 0], [1, 0]];
+      const [wScore, lScore] = winPairs[Math.floor(Math.random() * winPairs.length)];
+      const sideAWins = Math.random() < 0.5;
+      return sideAWins
+        ? { scoreA: wScore, scoreB: lScore, sideAWins: true }
+        : { scoreA: lScore, scoreB: wScore, sideAWins: false };
+    }
+
+    window.autoFillMatchScores = function () {
+      if (!isAdmin) return;
+      if (!state.teams || state.teams.length < 2) {
+        alert("먼저 팀 배정 및 일정을 만들어 주세요.");
+        return;
+      }
+
+      if (state.activeFormat === "friendly") {
+        state.friendlyMatches.forEach(m => {
+          const [h, a] = randomLeagueScorePair();
+          m.homeScore = h;
+          m.awayScore = a;
+          syncMatchResultSnapshot(`${state.batchKey}_${m.id}`, m.homeId, m.awayId, m.homeScore, m.awayScore);
+        });
+      } else if (state.activeFormat === "league" || state.activeFormat === "champions" || state.activeFormat === "worldcup") {
+        state.leagueMatches.forEach(m => {
+          const [h, a] = randomLeagueScorePair();
+          m.homeScore = h;
+          m.awayScore = a;
+          syncMatchResultSnapshot(`${state.batchKey}_${m.id}`, m.homeId, m.awayId, m.homeScore, m.awayScore);
+        });
+      } else if (state.activeFormat === "tournament") {
+        state.tournamentRounds.forEach(round => {
+          round.forEach(m => {
+            if (m.teamA && m.teamB) {
+              const res = randomKnockoutWinLoss();
+              m.scoreA = res.scoreA;
+              m.scoreB = res.scoreB;
+              m.winnerId = res.sideAWins ? m.teamA : m.teamB;
+              syncMatchResultSnapshot(`${state.batchKey}_${m.id}`, m.teamA, m.teamB, m.scoreA, m.scoreB);
+            }
+          });
+          propagateTournament(state.tournamentRounds);
+        });
+      }
+
+      saveState();
+      alert("테스트 점수가 랜덤으로 입력되었습니다!");
+    };
+
+    window.autoSimulateToChampion = function () {
+      if (!isAdmin) return;
+      if (!state.teams || state.teams.length < 2) {
+        alert("먼저 팀 배정 및 일정을 만들어 주세요.");
+        return;
+      }
+
+      if (state.activeFormat === "champions") {
+        state.leagueMatches.forEach(m => {
+          const [h, a] = randomLeagueScorePair();
+          m.homeScore = h;
+          m.awayScore = a;
+          syncMatchResultSnapshot(`${state.batchKey}_${m.id}`, m.homeId, m.awayId, m.homeScore, m.awayScore);
+        });
+
+        const cut = getChampionsQualifyCount(state.teams.length);
+        if (cut < 2) {
+          alert("챔피언스리그 토너먼트 진출을 위해서는 최소 4팀 이상이 필요합니다.");
+          saveState();
+          return;
+        }
+        const stand = computeStandingsByGroup(state.leagueMatches, state.groups);
+        const rows = stand[0]?.rows || [];
+        const qualifiers = buildSeededQualifiersFromRows(rows, cut);
+        state.tournamentRounds = buildTournamentRoundsFromTeams(qualifiers, true);
+      }
+
+      if (state.activeFormat === "worldcup") {
+        state.leagueMatches.forEach(m => {
+          const [h, a] = randomLeagueScorePair();
+          m.homeScore = h;
+          m.awayScore = a;
+          syncMatchResultSnapshot(`${state.batchKey}_${m.id}`, m.homeId, m.awayId, m.homeScore, m.awayScore);
+        });
+
+        const standByGroup = computeStandingsByGroup(state.leagueMatches, state.groups);
+        const firstSeeds = [];
+        const secondSeeds = [];
+        standByGroup.forEach(grp => {
+          if (grp.rows[0]) {
+            const t1 = state.teams.find(t => t.id === grp.rows[0].id);
+            if (t1) firstSeeds.push(t1);
+          }
+          if (grp.rows[1]) {
+            const t2 = state.teams.find(t => t.id === grp.rows[1].id);
+            if (t2) secondSeeds.push(t2);
+          }
+        });
+
+        const pairedQualifiers = [];
+        const count = Math.max(firstSeeds.length, secondSeeds.length);
+        for (let i = 0; i < count; i++) {
+          const t1 = firstSeeds[i] || null;
+          const crossIdx = count > 1 ? (i + 1) % count : 0;
+          const t2 = secondSeeds[crossIdx] || null;
+          if (t1) pairedQualifiers.push(t1);
+          if (t2 && t2.id !== t1?.id) pairedQualifiers.push(t2);
+        }
+        state.tournamentRounds = buildTournamentRoundsFromTeams(pairedQualifiers, true);
+      }
+
+      if (state.activeFormat === "tournament" || state.activeFormat === "worldcup" || state.activeFormat === "champions") {
+        for (let rIdx = 0; rIdx < state.tournamentRounds.length; rIdx++) {
+          propagateTournament(state.tournamentRounds);
+          const round = state.tournamentRounds[rIdx];
+          for (let mIdx = 0; mIdx < round.length; mIdx++) {
+            const m = round[mIdx];
+            if (m.teamA && m.teamB) {
+              const res = randomKnockoutWinLoss();
+              m.scoreA = res.scoreA;
+              m.scoreB = res.scoreB;
+              m.winnerId = res.sideAWins ? m.teamA : m.teamB;
+              syncMatchResultSnapshot(`${state.batchKey}_${m.id}`, m.teamA, m.teamB, m.scoreA, m.scoreB);
+            }
+          }
+          propagateTournament(state.tournamentRounds);
+        }
+        saveState();
+        const champ = detectChampionTeam();
+        alert(champ ? `🏆 최종 우승팀 결정: ${champ.name}!` : "결승 진행이 완료되었습니다!");
+        return;
+      }
+
+      autoFillMatchScores();
+    };
+
+    function rebuildFormatSelectOptions(tier, preferredFormat = null) {
+      const fmtEl = document.getElementById("adminMatchFormat");
+      if (!fmtEl) return;
+
+      const currentVal = preferredFormat || fmtEl.value || state.activeFormat;
+      const allOptions = [
+        { value: "friendly", text: "친선모드 (상대별 지정 판수 맞대결)", officialAllowed: false },
+        { value: "league", text: "리그모드 (단일 풀리그)", officialAllowed: true },
+        { value: "champions", text: "챔피언스리그모드 (풀리그 → 상위팀 토너먼트)", officialAllowed: true },
+        { value: "worldcup", text: "월드컵모드 (4팀 1조 → 상위 2팀 토너먼트)", officialAllowed: true },
+        { value: "tournament", text: "토너먼트 (단판 토너먼트)", officialAllowed: true }
+      ];
+
+      const available = tier === "official"
+        ? allOptions.filter(o => o.officialAllowed)
+        : allOptions;
+
+      fmtEl.innerHTML = available.map(o => `<option value="${o.value}">${o.text}</option>`).join("");
+
+      if (available.some(o => o.value === currentVal)) {
+        fmtEl.value = currentVal;
+      } else {
+        fmtEl.value = "league";
+      }
+    }
+
     window.onAdminSelectChange = function () {
       const tier = document.getElementById("adminEventTier").value;
+      rebuildFormatSelectOptions(tier);
       const fmt = document.getElementById("adminMatchFormat").value;
       document.getElementById("editionWrap").style.display = tier === "official" ? "block" : "none";
       document.getElementById("friendlyOptionsWrap").style.display = fmt === "friendly" ? "block" : "none";
@@ -681,20 +1565,18 @@
 
     function syncAdminControlsFromState() {
       const tierEl = document.getElementById("adminEventTier");
-      const edEl = document.getElementById("adminEditionInput");
-      const fmtEl = document.getElementById("adminMatchFormat");
+      const titleInputEl = document.getElementById("adminTournamentTitleInput");
       const maxEl = document.getElementById("adminMaxGames");
       if (tierEl) tierEl.value = state.eventTier;
-      if (edEl) edEl.value = state.officialEdition || (state.hallOfFame.length + 1);
-      if (fmtEl) fmtEl.value = state.activeFormat;
-      if (maxEl) maxEl.value = String(state.maxFriendlyGames || 3);
+      rebuildFormatSelectOptions(state.eventTier, state.activeFormat);
+      if (titleInputEl) titleInputEl.value = state.officialCustomTitle || "";
+      if (maxEl) maxEl.value = String(state.maxFriendlyGames || 1);
       onAdminSelectChange();
     }
 
     window.toggleAdminMode = function () {
       if (isAdmin) {
         isAdmin = false;
-        editingPlayerId = null;
         clearForm();
         updateAdminUI();
         renderAll();
@@ -714,14 +1596,17 @@
     function updateAdminUI() {
       const btn = document.getElementById("adminToggleBtn");
       const panel = document.getElementById("adminPanel");
+      const recTh = document.getElementById("recordAdminTh");
       if (isAdmin) {
         btn.textContent = "방장 모드 ON (로그아웃)";
         btn.classList.add("admin-active");
         panel.classList.add("show");
+        if (recTh) recTh.style.display = "";
       } else {
         btn.textContent = "방장 모드 로그인";
         btn.classList.remove("admin-active");
         panel.classList.remove("show");
+        if (recTh) recTh.style.display = "none";
       }
     }
 
@@ -772,9 +1657,14 @@
       return state.reservePlayers.some(m => (player.id && m.id === player.id) || m.name === player.name);
     }
 
+    function getTeamGroupObj(teamId) {
+      if (!teamId || !Array.isArray(state.groups)) return null;
+      return state.groups.find(g => Array.isArray(g.teamIds) && g.teamIds.includes(teamId)) || null;
+    }
+
     function getTeamGroupLabel(teamId) {
       if (!teamId || !Array.isArray(state.groups) || state.groups.length <= 1) return "";
-      const grp = state.groups.find(g => Array.isArray(g.teamIds) && g.teamIds.includes(teamId));
+      const grp = getTeamGroupObj(teamId);
       return grp ? grp.name : "";
     }
 
@@ -816,23 +1706,6 @@
         return;
       }
 
-      if (isAdmin && editingPlayerId) {
-        const target = state.players.find(p => p.id === editingPlayerId);
-        if (target) {
-          const dupName = state.players.find(p => p.id !== target.id && p.name === name);
-          if (dupName) {
-            alert("이미 같은 닉네임의 선수가 등록되어 있습니다.");
-            return;
-          }
-          target.name = name;
-          target.positions = [...selectedPositions];
-          editingPlayerId = null;
-          saveState();
-          clearForm();
-          return;
-        }
-      }
-
       const mine = getMyPlayer();
       if (mine && !isAdmin) {
         const dupOther = state.players.find(p => p.id !== mine.id && p.name === name);
@@ -864,8 +1737,13 @@
         name,
         positions: [...selectedPositions],
         attending: true,
+        isTest: false,
         stars: 0,
-        titles: []
+        titles: [],
+        entries: 0,
+        teamW: 0,
+        teamD: 0,
+        teamL: 0
       };
       state.players.push(newPlayer);
       if (!isAdmin || !myPlayerId) {
@@ -898,7 +1776,6 @@
     window.loadMyCardToForm = function () {
       const mine = getMyPlayer();
       if (!mine) return;
-      editingPlayerId = null;
       document.getElementById("playerName").value = mine.name;
       selectedPositions = [...(mine.positions || [])];
       renderPosButtons();
@@ -906,7 +1783,6 @@
     };
 
     window.clearForm = function () {
-      editingPlayerId = null;
       document.getElementById("playerName").value = "";
       selectedPositions = [];
       renderPosButtons();
@@ -924,23 +1800,11 @@
       saveState();
     };
 
-    window.onPlayerCardClick = function (id) {
-      if (!isAdmin) {
-        if (id === myPlayerId) loadMyCardToForm();
-        return;
-      }
+    window.deletePlayerRecord = function (id) {
+      if (!isAdmin) return;
       const p = state.players.find(x => x.id === id);
       if (!p) return;
-      editingPlayerId = p.id;
-      document.getElementById("playerName").value = p.name;
-      selectedPositions = [...(p.positions || [])];
-      renderPosButtons();
-      renderAll();
-    };
-
-    window.deletePlayer = function (id) {
-      if (!isAdmin) return;
-      if (!confirm("이 선수를 명단에서 삭제할까요?")) return;
+      if (!confirm(`'${p.name}' 선수의 등록 및 전적 기록을 삭제할까요?`)) return;
       if (id === myPlayerId) saveMyPlayerId(null);
       state.players = state.players.filter(x => x.id !== id);
       saveState();
@@ -953,6 +1817,23 @@
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
+    }
+
+    function pickRandomClubNames(count) {
+      const primary = shuffle(CLUB_NAME_POOL_PRIMARY);
+      const extra = shuffle(CLUB_NAME_POOL_EXTRA);
+      const combined = [...primary, ...extra];
+      const result = [];
+      for (let i = 0; i < count; i++) {
+        if (i < combined.length) {
+          result.push(combined[i]);
+        } else {
+          const base = combined[i % combined.length];
+          const suffixIdx = Math.floor(i / combined.length) + 1;
+          result.push(`${base} ${suffixIdx}군`);
+        }
+      }
+      return result;
     }
 
     function getPrimaryRole(positions) {
@@ -971,9 +1852,11 @@
 
       const mode = document.getElementById("assignMode").value;
       const teamCount = Math.floor(attending.length / 5);
+      const clubNames = pickRandomClubNames(teamCount);
+
       const teams = Array.from({ length: teamCount }, (_, idx) => ({
         id: "T" + (idx + 1),
-        name: String.fromCharCode(65 + idx) + "팀",
+        name: clubNames[idx],
         members: []
       }));
 
@@ -1020,81 +1903,51 @@
       return { teams, reserve };
     }
 
-    // 4팀 1조 기준 조 편성 (6팀 이상일 때 4팀씩 조 분할)
     function createGroups(teams, forceSingle = false) {
       if (forceSingle || teams.length <= 5) {
-        return [{
-          id: "G1",
-          name: "전체 조",
-          teamIds: teams.map(t => t.id)
-        }];
+        return [{ id: "G1", name: "전체 조", teamIds: teams.map(t => t.id) }];
       }
       const groupCount = Math.max(2, Math.round(teams.length / 4));
-      const shuffledTeams = shuffle([...teams]);
       const groups = Array.from({ length: groupCount }, (_, i) => ({
         id: "G" + (i + 1),
         name: String.fromCharCode(65 + i) + "조",
         teamIds: []
       }));
-      shuffledTeams.forEach((t, idx) => {
+      teams.forEach((t, idx) => {
         groups[idx % groupCount].teamIds.push(t.id);
       });
       return groups;
     }
 
-    function buildFriendlyMatchesForGroups(teams, groups, maxGames) {
+    function buildFriendlyMatchesForGroups(teams, groups, roundsPerPair) {
       const allMatches = [];
       groups.forEach(grp => {
         const grpTeams = grp.teamIds.map(id => teams.find(t => t.id === id)).filter(Boolean);
         if (grpTeams.length < 2) return;
 
-        const gamesCount = {};
-        const pairCount = {};
-        grpTeams.forEach(t => { gamesCount[t.id] = 0; });
-        const getPairKey = (id1, id2) => [id1, id2].sort().join("_");
-
-        const grpMatches = [];
-        let safety = 0;
-        while (safety < 300) {
-          safety++;
-          const eligible = shuffle([...grpTeams])
-            .filter(t => gamesCount[t.id] < maxGames)
-            .sort((a, b) => gamesCount[a.id] - gamesCount[b.id]);
-
-          if (eligible.length < 2) break;
-          const t1 = eligible[0];
-          const opponents = eligible.slice(1).sort((a, b) => {
-            const pa = pairCount[getPairKey(t1.id, a.id)] || 0;
-            const pb = pairCount[getPairKey(t1.id, b.id)] || 0;
-            if (pa !== pb) return pa - pb;
-            return gamesCount[a.id] - gamesCount[b.id];
-          });
-
-          const t2 = opponents[0];
-          if (!t2) break;
-
-          const flip = Math.random() < 0.5;
-          const home = flip ? t2 : t1;
-          const away = flip ? t1 : t2;
-
-          grpMatches.push({
-            id: "F_" + grp.id + "_" + (grpMatches.length + 1),
-            groupId: grp.id,
-            groupName: grp.name,
-            homeId: home.id,
-            awayId: away.id,
-            homeName: home.name,
-            awayName: away.name,
-            homeScore: "",
-            awayScore: ""
-          });
-
-          gamesCount[t1.id]++;
-          gamesCount[t2.id]++;
-          const pk = getPairKey(t1.id, t2.id);
-          pairCount[pk] = (pairCount[pk] || 0) + 1;
+        let idx = 1;
+        for (let r = 0; r < roundsPerPair; r++) {
+          const roundMatches = [];
+          for (let i = 0; i < grpTeams.length; i++) {
+            for (let j = i + 1; j < grpTeams.length; j++) {
+              const flip = r % 2 === 1;
+              const home = flip ? grpTeams[j] : grpTeams[i];
+              const away = flip ? grpTeams[i] : grpTeams[j];
+              roundMatches.push({
+                id: "F_" + grp.id + "_" + idx++,
+                groupId: grp.id,
+                groupName: grp.name,
+                homeId: home.id,
+                awayId: away.id,
+                homeName: home.name,
+                awayName: away.name,
+                homeScore: "",
+                awayScore: ""
+              });
+            }
+          }
+          allMatches.push(...shuffle(roundMatches));
         }
-        allMatches.push(...shuffle(grpMatches));
       });
       return allMatches;
     }
@@ -1134,12 +1987,8 @@
       while (size < qualifyingTeams.length) size *= 2;
 
       let orderedSlots = preserveOrder ? [...qualifyingTeams] : shuffle([...qualifyingTeams]);
-      while (orderedSlots.length < size) {
-        orderedSlots.push(null);
-      }
-      if (!preserveOrder) {
-        orderedSlots = shuffle(orderedSlots);
-      }
+      while (orderedSlots.length < size) orderedSlots.push(null);
+      if (!preserveOrder) orderedSlots = shuffle(orderedSlots);
 
       const round1 = [];
       for (let i = 0; i < size; i += 2) {
@@ -1206,7 +2055,6 @@
       }
     }
 
-    // 방장 핵심 실행: 'new'(새 팀 배정) vs 'keep'(현재 팀 유지)
     window.executeSchedule = function (actionType) {
       if (!isAdmin) {
         alert("방장 모드 로그인 후 실행할 수 있습니다.");
@@ -1230,13 +2078,16 @@
       }
 
       const eventTier = document.getElementById("adminEventTier").value;
-      const officialEdition = Math.max(1, parseInt(document.getElementById("adminEditionInput").value, 10) || (state.hallOfFame.length + 1));
-      const format = document.getElementById("adminMatchFormat").value;
-      const maxGames = Math.min(5, Math.max(1, parseInt(document.getElementById("adminMaxGames").value, 10) || 3));
+      const officialCustomTitle = (document.getElementById("adminTournamentTitleInput")?.value || "").trim();
+      let format = document.getElementById("adminMatchFormat").value;
+      if (eventTier === "official" && format === "friendly") {
+        format = "league";
+      }
+      const maxGames = Math.min(5, Math.max(1, parseInt(document.getElementById("adminMaxGames").value, 10) || 1));
       const friendlyGroupMode = document.getElementById("adminFriendlyGroupMode").value;
 
-      if (format === "worldcup" && teams.length < 4) {
-        alert("월드컵 모드(4팀 1조 조별리그 → 결선 토너먼트)를 진행하려면 최소 4팀(20명) 이상 필요합니다.");
+      if ((format === "worldcup" || format === "champions") && teams.length < 4) {
+        alert("월드컵모드 및 챔피언스리그모드를 진행하려면 최소 4팀(20명) 이상 필요합니다.");
         return;
       }
       if (teams.length < 2) {
@@ -1247,12 +2098,12 @@
       state.teams = teams;
       state.reservePlayers = reserve;
       state.eventTier = eventTier;
-      state.officialEdition = officialEdition;
+      state.officialCustomTitle = eventTier === "official" ? officialCustomTitle : "";
       state.officialAwarded = false;
       state.activeFormat = format;
       state.maxFriendlyGames = maxGames;
+      state.batchKey = "B_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
 
-      // 선택한 모드 일정만 깔끔하게 생성하고 나머지 모드 일정은 비움
       state.groups = [];
       state.friendlyMatches = [];
       state.leagueMatches = [];
@@ -1262,15 +2113,14 @@
         const groups = createGroups(teams, friendlyGroupMode === "single");
         state.groups = groups;
         state.friendlyMatches = buildFriendlyMatchesForGroups(teams, groups, maxGames);
-      } else if (format === "league") {
-        const groups = [{ id: "G1", name: "전체 리그", teamIds: teams.map(t => t.id) }];
+      } else if (format === "league" || format === "champions") {
+        const groups = [{ id: "G1", name: "전체 풀리그", teamIds: teams.map(t => t.id) }];
         state.groups = groups;
         state.leagueMatches = buildRoundRobinMatchesForGroups(teams, groups);
       } else if (format === "worldcup") {
         const groups = createGroups(teams, false);
         state.groups = groups;
         state.leagueMatches = buildRoundRobinMatchesForGroups(teams, groups);
-        state.tournamentRounds = []; // 조별리그 종료 후 상위 2팀 진출 버튼으로 생성
       } else if (format === "tournament") {
         state.tournamentRounds = buildTournamentRoundsFromTeams(teams, false);
       }
@@ -1278,7 +2128,28 @@
       saveState();
     };
 
-    // 월드컵 모드: 각 조 상위 2팀을 뽑아 교차 결선 토너먼트 생성
+    window.advanceChampionsKnockout = function () {
+      if (!isAdmin) return;
+      if (state.activeFormat !== "champions") return;
+
+      const cut = getChampionsQualifyCount(state.teams.length);
+      if (cut < 2) {
+        alert("챔피언스리그 토너먼트 진출을 위해서는 최소 4팀 이상 필요합니다.");
+        return;
+      }
+
+      if (state.tournamentRounds.length > 0) {
+        if (!confirm(`이미 생성된 결선 토너먼트를 현재 풀리그 상위 ${cut}팀 기준으로 다시 만들까요?`)) return;
+      }
+
+      const stand = computeStandingsByGroup(state.leagueMatches, state.groups);
+      const rows = stand[0]?.rows || [];
+      const qualifiers = buildSeededQualifiersFromRows(rows, cut);
+
+      state.tournamentRounds = buildTournamentRoundsFromTeams(qualifiers, true);
+      saveState();
+    };
+
     window.advanceWorldCupKnockout = function () {
       if (!isAdmin) return;
       if (state.activeFormat !== "worldcup" || !state.groups || state.groups.length === 0) return;
@@ -1307,7 +2178,6 @@
         if (!confirm("이미 생성된 결선 토너먼트 대진표를 현재 조별 순위 기준으로 다시 만들까요?")) return;
       }
 
-      // 월드컵 방식 교차 대진: A조 1위 vs B조 2위, B조 1위 vs A조 2위...
       const pairedQualifiers = [];
       const count = Math.max(firstSeeds.length, secondSeeds.length);
       for (let i = 0; i < count; i++) {
@@ -1322,6 +2192,65 @@
       saveState();
     };
 
+    function sortStandingsRowsWithH2H(rows, grpMatches) {
+      const baseSorted = [...rows].sort((a, b) =>
+        b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf
+      );
+
+      const finalResult = [];
+      let i = 0;
+      while (i < baseSorted.length) {
+        let j = i + 1;
+        while (
+          j < baseSorted.length &&
+          baseSorted[j].pts === baseSorted[i].pts &&
+          (baseSorted[j].gf - baseSorted[j].ga) === (baseSorted[i].gf - baseSorted[i].ga) &&
+          baseSorted[j].gf === baseSorted[i].gf
+        ) {
+          j++;
+        }
+
+        const tiedGroup = baseSorted.slice(i, j);
+        if (tiedGroup.length <= 1) {
+          finalResult.push(...tiedGroup);
+        } else {
+          const tiedIds = new Set(tiedGroup.map(r => r.id));
+          const h2h = {};
+          tiedGroup.forEach(r => { h2h[r.id] = { pts: 0, gf: 0, ga: 0 }; });
+
+          grpMatches.forEach(m => {
+            if (
+              m.homeScore !== "" && m.awayScore !== "" &&
+              tiedIds.has(m.homeId) && tiedIds.has(m.awayId)
+            ) {
+              const hs = Number(m.homeScore);
+              const as = Number(m.awayScore);
+              h2h[m.homeId].gf += hs; h2h[m.homeId].ga += as;
+              h2h[m.awayId].gf += as; h2h[m.awayId].ga += hs;
+              if (hs > as) h2h[m.homeId].pts += 3;
+              else if (hs < as) h2h[m.awayId].pts += 3;
+              else { h2h[m.homeId].pts += 1; h2h[m.awayId].pts += 1; }
+            }
+          });
+
+          tiedGroup.sort((a, b) => {
+            const ha = h2h[a.id];
+            const hb = h2h[b.id];
+            return (
+              hb.pts - ha.pts ||
+              (hb.gf - hb.ga) - (ha.gf - ha.ga) ||
+              hb.gf - ha.gf ||
+              b.w - a.w ||
+              a.name.localeCompare(b.name, "ko")
+            );
+          });
+          finalResult.push(...tiedGroup);
+        }
+        i = j;
+      }
+      return finalResult;
+    }
+
     function computeStandingsByGroup(matches, groups) {
       return groups.map(grp => {
         const table = {};
@@ -1332,7 +2261,8 @@
           }
         });
 
-        matches.filter(m => m.groupId === grp.id).forEach(m => {
+        const grpMatches = matches.filter(m => m.groupId === grp.id);
+        grpMatches.forEach(m => {
           if (m.homeScore !== "" && m.awayScore !== "" && table[m.homeId] && table[m.awayId]) {
             const hs = Number(m.homeScore);
             const as = Number(m.awayScore);
@@ -1355,9 +2285,7 @@
           }
         });
 
-        const rows = Object.values(table).sort((a, b) =>
-          b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf
-        );
+        const rows = sortStandingsRowsWithH2H(Object.values(table), grpMatches);
         return { groupId: grp.id, groupName: grp.name, rows };
       });
     }
@@ -1371,7 +2299,7 @@
         const topRow = stand[0]?.rows[0];
         return topRow ? state.teams.find(t => t.id === topRow.id) || null : null;
       }
-      if (state.activeFormat === "worldcup" || state.activeFormat === "tournament") {
+      if (state.activeFormat === "champions" || state.activeFormat === "worldcup" || state.activeFormat === "tournament") {
         if (!state.tournamentRounds || state.tournamentRounds.length === 0) return null;
         const finalMatch = state.tournamentRounds[state.tournamentRounds.length - 1]?.[0];
         if (!finalMatch || !finalMatch.winnerId) return null;
@@ -1380,10 +2308,38 @@
       return null;
     }
 
+    function resolveOfficialTitleLabel() {
+      const fmt = state.activeFormat;
+      const sameModeCount = (state.hallOfFame || []).filter(h => (h.format || "worldcup") === fmt).length;
+      const modeEdition = sameModeCount + 1;
+
+      const custom = (state.officialCustomTitle || "").trim();
+      if (custom) {
+        const hasEditionPrefix = /^제\s*\d+\s*회/.test(custom);
+        const withEdition = hasEditionPrefix ? custom : `제 ${modeEdition}회 ${custom}`;
+        return withEdition.endsWith("우승") ? withEdition : `${withEdition} 우승`;
+      }
+
+      const formatLabelMap = {
+        league: "공식 리그",
+        champions: "공식 챔피언스리그",
+        worldcup: "공식 월드컵",
+        tournament: "공식 토너먼트"
+      };
+      return `제 ${modeEdition}회 ${formatLabelMap[fmt] || "공식 대회"} 우승`;
+    }
+
+    function getModePillClass(format) {
+      if (format === "league") return "mode-league";
+      if (format === "champions") return "mode-champions";
+      if (format === "tournament") return "mode-tournament";
+      return "mode-worldcup";
+    }
+
     window.awardOfficialChampionship = function () {
       if (!isAdmin) return;
       if (state.eventTier !== "official") {
-        alert("공식 대회 모드에서만 별(★)을 수여할 수 있습니다.");
+        alert("친목 모드에서는 별이 수여되지 않습니다. 공식 대회 모드에서만 수여 가능합니다.");
         return;
       }
       if (state.officialAwarded) {
@@ -1396,30 +2352,24 @@
         return;
       }
 
-      const formatLabelMap = {
-        league: "공식 리그전",
-        worldcup: "공식 월드컵",
-        tournament: "공식 토너먼트",
-        friendly: "공식 친선전"
-      };
-      const titleLabel = `제 ${state.officialEdition}회 ${formatLabelMap[state.activeFormat] || "공식 대회"} 우승`;
+      const titleLabel = resolveOfficialTitleLabel();
       const memberNames = champTeam.members.map(m => m.name).join(", ");
 
-      if (!confirm(`[${titleLabel}]\n우승팀: ${champTeam.name} (${memberNames})\n\n우승팀 선수 5명에게 황금 별(★)을 수여할까요?`)) return;
+      if (!confirm(`[${titleLabel}]\n우승팀: ${champTeam.name} (${memberNames})\n\n우승팀 선수 5명에게 공식 우승 별을 수여할까요?`)) return;
 
       champTeam.members.forEach(m => {
         const p = state.players.find(x => x.id === m.id) || state.players.find(x => x.name === m.name);
         if (p) {
-          p.stars = getPlayerStarCount(p) + 1;
           if (!Array.isArray(p.titles)) p.titles = [];
           p.titles.push(titleLabel);
+          p.stars = p.titles.length;
         }
       });
 
       const today = new Date().toISOString().slice(0, 10);
       state.hallOfFame.unshift({
         id: "HOF_" + Date.now(),
-        edition: state.officialEdition,
+        format: state.activeFormat,
         title: titleLabel,
         teamName: champTeam.name,
         members: champTeam.members.map(m => m.name),
@@ -1427,9 +2377,28 @@
       });
 
       state.officialAwarded = true;
-      state.officialEdition = state.officialEdition + 1;
+      state.officialCustomTitle = "";
       saveState();
-      alert(`축하합니다! ${champTeam.name} 선수들에게 황금 별(★)이 수여되었습니다.`);
+      alert(`축하합니다! ${champTeam.name} 선수들에게 공식 우승 별이 수여되었습니다.`);
+    };
+
+    window.deleteHallOfFameRecord = function (hofId) {
+      if (!isAdmin) return;
+      const target = state.hallOfFame.find(h => h.id === hofId);
+      if (!target) return;
+      if (!confirm(`[${target.title} - ${target.teamName}] 기록을 명예의 전당에서 삭제할까요?\n해당 우승으로 부여된 선수별 별 이력도 함께 제거됩니다.`)) return;
+
+      (target.members || []).forEach(name => {
+        const p = state.players.find(x => x.name === name);
+        if (p && Array.isArray(p.titles)) {
+          const idx = p.titles.indexOf(target.title);
+          if (idx !== -1) p.titles.splice(idx, 1);
+          p.stars = p.titles.length;
+        }
+      });
+
+      state.hallOfFame = state.hallOfFame.filter(h => h.id !== hofId);
+      saveState();
     };
 
     window.updateFriendlyScore = function (matchId, side, val) {
@@ -1438,6 +2407,7 @@
       if (!m) return;
       if (side === "home") m.homeScore = val === "" ? "" : Math.max(0, parseInt(val, 10) || 0);
       else m.awayScore = val === "" ? "" : Math.max(0, parseInt(val, 10) || 0);
+      syncMatchResultSnapshot(`${state.batchKey}_${m.id}`, m.homeId, m.awayId, m.homeScore, m.awayScore);
       saveState();
     };
 
@@ -1447,6 +2417,7 @@
       if (!m) return;
       if (side === "home") m.homeScore = val === "" ? "" : Math.max(0, parseInt(val, 10) || 0);
       else m.awayScore = val === "" ? "" : Math.max(0, parseInt(val, 10) || 0);
+      syncMatchResultSnapshot(`${state.batchKey}_${m.id}`, m.homeId, m.awayId, m.homeScore, m.awayScore);
       saveState();
     };
 
@@ -1464,37 +2435,227 @@
       } else {
         m.winnerId = null;
       }
+      syncMatchResultSnapshot(`${state.batchKey}_${m.id}`, m.teamA, m.teamB, m.scoreA, m.scoreB);
       propagateTournament(state.tournamentRounds);
       saveState();
     };
 
-    window.copyTeamsText = function () {
+    // 순수 2D <canvas> 드로잉 기반 4열 그리드 PNG 저장
+    window.saveTeamsImagePng = function () {
       if (!state.teams || state.teams.length === 0) {
         alert("먼저 팀 배정을 실행해 주세요.");
         return;
       }
-      const headerTxt = state.eventTier === "official"
-        ? `[🏆 제 ${state.officialEdition}회 FSF2 공식 대회 팀 배정]`
-        : `[⚽ FSF2 5인 친목 매치 팀 배정]`;
-      let lines = [headerTxt];
-      state.teams.forEach(t => {
-        const label = formatTeamFullLabel(t);
-        const names = t.members.map(m => m.name).join(", ");
-        lines.push(`${label}: ${names}`);
-      });
-      if (state.reservePlayers && state.reservePlayers.length > 0) {
-        lines.push(`대기/여분 인원: ${state.reservePlayers.map(p => p.name).join(", ")}`);
+
+      const sections = [];
+      if (Array.isArray(state.groups) && state.groups.length > 0) {
+        const sortedGroups = [...state.groups].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+        const groupedIds = new Set();
+        sortedGroups.forEach(grp => {
+          const grpTeams = (grp.teamIds || []).map(tid => state.teams.find(t => t.id === tid)).filter(Boolean);
+          grpTeams.forEach(t => groupedIds.add(t.id));
+          if (grpTeams.length > 0) sections.push({ title: `${grp.name} (5인)`, countLabel: `${grpTeams.length}팀`, teams: grpTeams });
+        });
+        const leftovers = state.teams.filter(t => !groupedIds.has(t.id));
+        if (leftovers.length > 0) sections.push({ title: "기타 배정 팀 (5인)", countLabel: `${leftovers.length}팀`, teams: leftovers });
+      } else {
+        sections.push({ title: "배정된 팀 (5인)", countLabel: `${state.teams.length}팀`, teams: state.teams });
       }
-      navigator.clipboard.writeText(lines.join("\n")).then(() => {
-        alert("카톡 공유용 팀 명단이 복사되었습니다!");
-      }).catch(() => {
-        alert(lines.join("\n"));
+
+      const cols = Math.min(4, Math.max(1, Math.max(...sections.map(s => s.teams.length))));
+      const cardW = 310;
+      const cardH = 266;
+      const gap = 16;
+      const padX = 24;
+      const sectionPad = 18;
+      const sectionTitleH = 36;
+      const sectionGap = 20;
+      const headerH = 88;
+      const reserveH = (state.reservePlayers && state.reservePlayers.length > 0) ? 52 : 0;
+
+      let totalContentH = headerH;
+      sections.forEach(sec => {
+        const rows = Math.ceil(sec.teams.length / cols);
+        const secH = sectionPad * 2 + sectionTitleH + rows * cardH + (rows - 1) * gap;
+        sec._height = secH;
+        totalContentH += secH + sectionGap;
       });
+      totalContentH += reserveH + 16;
+
+      const width = padX * 2 + sectionPad * 2 + cols * cardW + (cols - 1) * gap;
+      const height = totalContentH;
+
+      const canvas = document.createElement("canvas");
+      const scale = 2;
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(0, 0, width, height);
+
+      const isOfficial = state.eventTier === "official";
+      ctx.fillStyle = isOfficial ? "rgba(255, 179, 0, 0.16)" : "rgba(0, 210, 255, 0.12)";
+      roundRect(ctx, padX, 16, width - padX * 2, 54, 12);
+      ctx.fill();
+      ctx.strokeStyle = isOfficial ? "rgba(255, 209, 102, 0.5)" : "rgba(0, 210, 255, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f3f6fc";
+      ctx.font = "800 19px 'Noto Sans KR', sans-serif";
+      const modeTitle = isOfficial
+        ? `🏆 공식 대회 모드${state.officialCustomTitle ? " · " + state.officialCustomTitle : ""} · 5인 팀 현황`
+        : "친목 모드 · 5인 팀 현황";
+      ctx.fillText(`프리스타일풋볼2 · ${modeTitle}`, padX + 18, 50);
+
+      let curY = headerH;
+      sections.forEach(sec => {
+        const secW = width - padX * 2;
+        ctx.fillStyle = "#0d1322";
+        roundRect(ctx, padX, curY, secW, sec._height, 14);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#00d2ff";
+        ctx.font = "800 16px 'Noto Sans KR', sans-serif";
+        ctx.fillText(sec.title, padX + sectionPad, curY + sectionPad + 18);
+
+        ctx.fillStyle = "#93a1bd";
+        ctx.font = "700 13px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(sec.countLabel, padX + secW - sectionPad, curY + sectionPad + 18);
+        ctx.textAlign = "left";
+
+        const cardsStartY = curY + sectionPad + sectionTitleH;
+        sec.teams.forEach((t, idx) => {
+          const cIdx = idx % cols;
+          const rIdx = Math.floor(idx / cols);
+          const x = padX + sectionPad + cIdx * (cardW + gap);
+          const y = cardsStartY + rIdx * (cardH + gap);
+
+          ctx.fillStyle = "#182238";
+          roundRect(ctx, x, y, cardW, cardH, 14);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.12)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.fillStyle = "#00d2ff";
+          ctx.font = "800 15px 'Noto Sans KR', sans-serif";
+          ctx.fillText(t.name, x + 14, y + 29);
+
+          ctx.fillStyle = "#93a1bd";
+          ctx.font = "700 12px 'Noto Sans KR', sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(getTeamRoleSummary(t.members), x + cardW - 14, y + 29);
+          ctx.textAlign = "left";
+
+          (t.members || []).forEach((m, mIdx) => {
+            const my = y + 44 + mIdx * 41;
+            ctx.fillStyle = "#101726";
+            roundRect(ctx, x + 12, my, cardW - 24, 34, 8);
+            ctx.fill();
+
+            ctx.fillStyle = "#f3f6fc";
+            ctx.font = "700 13px 'Noto Sans KR', sans-serif";
+            const nameText = m.name;
+            ctx.fillText(nameText, x + 20, my + 22);
+            const nameWidth = ctx.measureText(nameText).width;
+
+            const starCnt = getPlayerStarCount(m.id);
+            if (starCnt > 0) {
+              const starsList = decomposeBase5Stars(starCnt);
+              ctx.font = "900 11px 'Noto Sans KR', sans-serif";
+              const totalTextW = starsList.reduce((acc) => acc + ctx.measureText("★").width, 0);
+              const sw = totalTextW + 10;
+              const sx = x + 20 + nameWidth + 6;
+              ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+              roundRect(ctx, sx, my + 8, sw, 18, 9);
+              ctx.fill();
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+
+              let cursorX = sx + 5;
+              starsList.forEach(s => {
+                const tw = ctx.measureText("★").width;
+                if (s.type === "rainbow") {
+                  const rbGrad = ctx.createLinearGradient(cursorX, my + 8, cursorX + tw, my + 26);
+                  rbGrad.addColorStop(0, "#fb7185");
+                  rbGrad.addColorStop(0.5, "#34d399");
+                  rbGrad.addColorStop(1, "#c084fc");
+                  ctx.fillStyle = rbGrad;
+                } else if (s.type === "diamond") {
+                  ctx.fillStyle = "#7dd3fc";
+                } else if (s.type === "platinum") {
+                  ctx.fillStyle = "#67e8f9";
+                } else {
+                  ctx.fillStyle = "#ffd166";
+                }
+                ctx.fillText("★", cursorX, my + 21);
+                cursorX += tw;
+              });
+            }
+
+            const posList = (m.positions || []).length === 3 ? ["ALL"] : (m.positions || []);
+            let rightCursor = x + cardW - 18;
+            for (let pIdx = posList.length - 1; pIdx >= 0; pIdx--) {
+              const code = posList[pIdx];
+              const styleMap = {
+                FW: { label: "공격", bg: "rgba(255,59,92,0.22)", border: "rgba(255,59,92,0.55)", text: "#ff8fa3" },
+                MF: { label: "미드", bg: "rgba(0,230,118,0.22)", border: "rgba(0,230,118,0.55)", text: "#7ef9bd" },
+                DF: { label: "수비", bg: "rgba(41,121,255,0.22)", border: "rgba(41,121,255,0.55)", text: "#9ec2ff" },
+                ALL: { label: "올라운더", bg: "rgba(255,179,0,0.22)", border: "rgba(255,179,0,0.55)", text: "#ffd166" }
+              };
+              const st = styleMap[code] || styleMap.ALL;
+              ctx.font = "800 11px 'Noto Sans KR', sans-serif";
+              const pw = ctx.measureText(st.label).width + 14;
+              const px = rightCursor - pw;
+              ctx.fillStyle = st.bg;
+              roundRect(ctx, px, my + 8, pw, 18, 9);
+              ctx.fill();
+              ctx.strokeStyle = st.border;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.fillStyle = st.text;
+              ctx.fillText(st.label, px + 7, my + 21);
+              rightCursor = px - 4;
+            }
+          });
+        });
+
+        curY += sec._height + sectionGap;
+      });
+
+      if (state.reservePlayers && state.reservePlayers.length > 0) {
+        ctx.fillStyle = "#ffd166";
+        ctx.font = "700 14px 'Noto Sans KR', sans-serif";
+        ctx.fillText("대기/여분 인원: " + state.reservePlayers.map(p => p.name).join(", "), padX + 6, curY + 16);
+      }
+
+      const link = document.createElement("a");
+      link.download = `FSF2_팀현황_${new Date().toISOString().slice(0, 10)}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
     };
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
 
     window.resetMatchData = function () {
       if (!isAdmin) return;
-      if (!confirm("현재 배정된 팀과 경기 일정을 모두 초기화할까요? (등록된 선수 명단과 우승 별 ★ 기록은 유지됩니다)")) return;
+      if (!confirm("현재 배정된 팀과 경기 일정을 모두 초기화할까요? (누적 참여/전적 및 공식 별 기록은 유지됩니다)")) return;
       state.teams = [];
       state.reservePlayers = [];
       state.groups = [];
@@ -1502,15 +2663,15 @@
       state.leagueMatches = [];
       state.tournamentRounds = [];
       state.officialAwarded = false;
+      state.batchKey = "";
       saveState();
     };
 
-    // 내 카드용 실시간 성적/순위 계산
     function getMyTeamLiveStatus(teamObj) {
       if (!teamObj) return "팀 배정 대기중";
 
       if (state.activeFormat === "friendly") {
-        let scheduled = 0, played = 0, w = 0, d = 0, l = 0, gf = 0, ga = 0;
+        let scheduled = 0, played = 0, w = 0, d = 0, l = 0, pts = 0;
         state.friendlyMatches.forEach(m => {
           if (m.homeId === teamObj.id || m.awayId === teamObj.id) {
             scheduled++;
@@ -1518,19 +2679,17 @@
               played++;
               const myS = m.homeId === teamObj.id ? Number(m.homeScore) : Number(m.awayScore);
               const opS = m.homeId === teamObj.id ? Number(m.awayScore) : Number(m.homeScore);
-              gf += myS; ga += opS;
-              if (myS > opS) w++;
-              else if (myS < opS) l++;
-              else d++;
+              if (myS > opS) { w++; pts += 3; }
+              else if (myS < opS) { l++; }
+              else { d++; pts += 1; }
             }
           }
         });
         if (scheduled === 0) return "일정 생성 대기";
-        const diff = gf - ga;
-        return `친선 ${played}/${scheduled}판 · ${w}승 ${d}무 ${l}패 (득실 ${diff >= 0 ? "+" + diff : diff})`;
+        return `친선 ${played}/${scheduled}판 · ${w}승 ${d}무 ${l}패 (승점 ${pts}점)`;
       }
 
-      if (state.activeFormat === "league" || state.activeFormat === "worldcup") {
+      if (state.activeFormat === "league" || state.activeFormat === "champions" || state.activeFormat === "worldcup") {
         const standByGroup = computeStandingsByGroup(state.leagueMatches, state.groups);
         let groupRankStr = "";
         for (const grp of standByGroup) {
@@ -1539,13 +2698,11 @@
             const r = grp.rows[idx];
             const diff = r.gf - r.ga;
             const prefix = state.groups.length > 1 ? `${grp.groupName} ` : "";
-            groupRankStr = `${prefix}${idx + 1}위 · ${r.w}승 ${r.d}무 ${r.l}패 (승점 ${r.pts} · 득실 ${diff >= 0 ? "+" + diff : diff})`;
+            groupRankStr = `${prefix}${idx + 1}위 · ${r.w}승 ${r.d}무 ${r.l}패 (승점 ${r.pts} · 득점 ${r.gf} · 실점 ${r.ga} · 득실 ${diff >= 0 ? "+" + diff : diff})`;
             break;
           }
         }
-
-        // 월드컵 결선이 시작된 경우 결선 라운드 상태도 함께 표시
-        if (state.activeFormat === "worldcup" && state.tournamentRounds.length > 0) {
+        if ((state.activeFormat === "worldcup" || state.activeFormat === "champions") && state.tournamentRounds.length > 0) {
           const koStatus = getKnockoutTeamStatus(teamObj.id);
           if (koStatus) return `${groupRankStr} → ${koStatus}`;
         }
@@ -1563,27 +2720,22 @@
       if (!state.tournamentRounds || state.tournamentRounds.length === 0) return null;
       const totalRounds = state.tournamentRounds.length;
       const lastMatch = state.tournamentRounds[totalRounds - 1]?.[0];
-      if (lastMatch && lastMatch.winnerId === teamId) {
-        return "🏆 최종 우승";
-      }
+      if (lastMatch && lastMatch.winnerId === teamId) return "🏆 최종 우승";
       for (let r = totalRounds - 1; r >= 0; r--) {
         const round = state.tournamentRounds[r];
         const m = round.find(x => x.teamA === teamId || x.teamB === teamId);
         if (m) {
-          const rTitle = r === totalRounds - 1 ? "결승" : r === totalRounds - 2 ? "4강" : r === totalRounds - 3 ? "8강" : `${r + 1}라운드`;
+          const rTitle = r === totalRounds - 1 ? "결승" : r === totalRounds - 2 ? "4강" : r === totalRounds - 3 ? "8강" : r === totalRounds - 4 ? "16강" : `${r + 1}라운드`;
           if (!m.winnerId) return `결선 ${rTitle} 진행중`;
           if (m.winnerId === teamId) return `결선 ${rTitle} 승리`;
           return `결선 ${rTitle} 탈락`;
         }
       }
-      return "조별리그 탈락";
+      return "예선 탈락";
     }
 
     function renderMyCard() {
       const box = document.getElementById("myRegisteredCard");
-      const editBadge = document.getElementById("editingBadge");
-      editBadge.style.display = (isAdmin && editingPlayerId) ? "inline-block" : "none";
-
       const mine = getMyPlayer();
       if (!mine) {
         box.innerHTML = `
@@ -1592,7 +2744,7 @@
             <span class="hint" style="margin:0;">미등록 상태</span>
           </div>
           <p class="hint" style="margin-top:0;">
-            위에서 닉네임과 포지션을 등록하면 <strong>내 카드</strong>가 생성되고, 팀 배정과 순위·승패가 실시간으로 표시됩니다. (이미 등록했다면 닉네임 입력 후 <strong>내 닉네임 카드 불러오기</strong> 클릭)
+            위에서 닉네임과 포지션을 등록하면 <strong>내 카드</strong>가 생성되어 누적 참여 경기 수·소속팀 전적·우승 횟수·우승별 진열함을 한눈에 볼 수 있습니다.
           </p>
         `;
         return;
@@ -1601,12 +2753,18 @@
       const myTeam = getPlayerTeamObj(mine);
       const isRes = isPlayerReserve(mine);
       const teamLabel = myTeam
-        ? `${formatTeamFullLabel(myTeam)} 배정 완료`
+        ? formatTeamFullLabel(myTeam)
         : (isRes ? "대기/여분 인원" : "팀 배정 대기중");
       const badgeClass = myTeam
         ? "team-badge"
         : (isRes ? "team-badge reserve" : "team-badge unassigned");
       const livePerfText = myTeam ? getMyTeamLiveStatus(myTeam) : (isRes ? "다음 라운드 대기" : "배정 전");
+
+      const entries = Number(mine.entries) || 0;
+      const w = Number(mine.teamW) || 0;
+      const d = Number(mine.teamD) || 0;
+      const l = Number(mine.teamL) || 0;
+      const starCount = getPlayerStarCount(mine);
 
       box.innerHTML = `
         <div class="my-card-header">
@@ -1623,128 +2781,175 @@
             <button style="padding:5px 9px; font-size:0.76rem;" onclick="unlinkMyCard()">연결 해제</button>
           </div>
         </div>
-        <div class="my-card-status-grid">
-          <div class="my-stat-item">
-            <span class="my-stat-label">내 포지션</span>
-            <div>${renderPosBadges(mine.positions)}</div>
+        <div class="my-card-split">
+          <div class="my-card-left-grid">
+            <div class="my-stat-item">
+              <span class="my-stat-label">내 포지션</span>
+              <div>${renderPosBadges(mine.positions)}</div>
+            </div>
+            <div class="my-stat-item">
+              <span class="my-stat-label">우승 횟수</span>
+              <strong style="color:${starCount > 0 ? "#ffd166" : "var(--muted)"};">
+                ${starCount > 0 ? `${starCount}회 우승` : "0회"}
+              </strong>
+            </div>
+            <div class="my-stat-item">
+              <span class="my-stat-label">현재 소속 조 · 팀</span>
+              <strong style="color:${myTeam ? "#6ce5ff" : "var(--text)"};">${teamLabel}</strong>
+              <span class="my-stat-label" style="margin-top:4px;">현재 진행 매치 순위 · 승패</span>
+              <strong style="color:#8affc7; font-size:0.78rem;">${livePerfText}</strong>
+            </div>
+            <div class="my-stat-item">
+              <span class="my-stat-label">누적 참여 · 소속팀 전적</span>
+              <strong>${entries}경기 · ${w}승 ${d}무 ${l}패</strong>
+            </div>
           </div>
-          <div class="my-stat-item">
-            <span class="my-stat-label">소속 조 · 팀</span>
-            <strong style="color:${myTeam ? "#6ce5ff" : "var(--text)"};">${teamLabel}</strong>
-          </div>
-          <div class="my-stat-item" style="grid-column: 1 / -1;">
-            <span class="my-stat-label">내 팀 실시간 순위 · 승패</span>
-            <strong style="color:#8affc7;">${livePerfText}</strong>
-          </div>
+          ${renderTrophyShowcaseHTML(mine)}
         </div>
       `;
+    }
+
+    function updateSectionSummaryBadges() {
+      const recBadge = document.getElementById("recordsSummaryBadge");
+      if (recBadge) {
+        const attendingCnt = state.players.filter(p => p.attending).length;
+        recBadge.textContent = `등록 ${state.players.length}명 · 참여 ${attendingCnt}명`;
+      }
+      const hofBadge = document.getElementById("hofSummaryBadge");
+      if (hofBadge) {
+        const hofCnt = (state.hallOfFame || []).length;
+        hofBadge.textContent = `우승 기록 ${hofCnt}건`;
+      }
     }
 
     window.renderAll = function () {
       const attending = state.players.filter(p => p.attending);
       document.getElementById("attendCount").textContent = attending.length;
-      document.getElementById("totalCount").textContent = state.players.length;
 
-      // 상단 공식/친목 배지 업데이트
+      const hasAssignedTeams = Array.isArray(state.teams) && state.teams.length > 0;
+
       const headerEl = document.getElementById("mainHeader");
       const tierBadge = document.getElementById("eventTierBadge");
-      if (state.eventTier === "official") {
-        headerEl.classList.add("official-header");
-        tierBadge.className = "official-pill";
-        tierBadge.textContent = `🏆 제 ${state.officialEdition}회 공식 대회`;
+      if (hasAssignedTeams) {
+        tierBadge.style.display = "inline-block";
+        if (state.eventTier === "official") {
+          headerEl.classList.add("official-header");
+          tierBadge.className = "official-pill";
+          tierBadge.textContent = "🏆 공식 대회 모드";
+        } else {
+          headerEl.classList.remove("official-header");
+          tierBadge.className = "casual-pill";
+          tierBadge.textContent = "친목 모드";
+        }
       } else {
         headerEl.classList.remove("official-header");
-        tierBadge.className = "casual-pill";
-        tierBadge.textContent = "친목 매치 모드";
+        tierBadge.style.display = "none";
       }
 
       renderMyCard();
 
-      const keyword = (document.getElementById("playerSearchInput")?.value || "").trim().toLowerCase();
-      const filteredPlayers = [...state.players]
-        .filter(p => !keyword || p.name.toLowerCase().includes(keyword))
-        .sort((a, b) => Number(b.attending) - Number(a.attending) || getPlayerStarCount(b) - getPlayerStarCount(a) || a.name.localeCompare(b.name, "ko"));
+      const showTeamsAndComp = isAdmin || hasAssignedTeams;
+      document.getElementById("teamsSectionCard").style.display = showTeamsAndComp ? "block" : "none";
+      document.getElementById("competitionSectionCard").style.display = showTeamsAndComp ? "block" : "none";
 
-      const listEl = document.getElementById("playerList");
-      if (filteredPlayers.length === 0) {
-        listEl.innerHTML = '<p class="hint">표시할 등록선수가 없습니다.</p>';
-      } else {
-        listEl.innerHTML = filteredPlayers.map(p => {
-          const isMine = p.id === myPlayerId;
-          const teamObj = getPlayerTeamObj(p);
-          const isRes = isPlayerReserve(p);
-          const classes = ["player-chip"];
-          if (p.attending) classes.push("attending");
-          if (teamObj) classes.push("assigned");
-          if (isMine) classes.push("is-mine");
-
-          let teamBadgeHtml = "";
-          if (teamObj) {
-            teamBadgeHtml = `<span class="team-badge">${formatTeamFullLabel(teamObj)}</span>`;
-          } else if (isRes) {
-            teamBadgeHtml = `<span class="team-badge reserve">대기</span>`;
-          }
-
-          const canToggleAttend = isAdmin || isMine;
-          const cardClickable = isAdmin || isMine;
-
-          return `
-            <div class="${classes.join(" ")}">
-              <div onclick="onPlayerCardClick('${p.id}')" style="cursor:${cardClickable ? "pointer" : "default"}; flex:1; min-width:0;">
-                <div class="player-name-row">
-                  <span class="player-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</span>
-                  ${renderStarsBadge(p)}
-                  ${isMine ? '<span class="team-badge" style="background:rgba(0,230,118,0.16); color:#8affc7; border-color:rgba(0,230,118,0.45);">나</span>' : ""}
-                  ${teamBadgeHtml}
-                </div>
-                <div style="margin-top:3px;">${renderPosBadges(p.positions)}</div>
-              </div>
-              <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
-                <button style="padding:4px 8px; font-size:0.74rem; opacity:${canToggleAttend ? "1" : "0.65"};" class="${p.attending ? "success" : ""}" onclick="toggleAttendance('${p.id}')">
-                  ${p.attending ? "참여중" : "불참"}
-                </button>
-                ${isAdmin ? `<button style="padding:3px 7px; font-size:0.7rem;" class="danger" onclick="deletePlayer('${p.id}')">삭제</button>` : ""}
-              </div>
-            </div>
-          `;
-        }).join("");
+      if (showTeamsAndComp) {
+        renderTeamsSection();
+        renderCompetitionArea();
       }
 
+      updateSectionSummaryBadges();
+      applySectionCollapseUI();
+      renderRecordsRoom();
+      renderHallOfFame();
+    };
+
+    function renderTeamsSection() {
       const myTeamObj = getPlayerTeamObj(getMyPlayer());
       const teamsEl = document.getElementById("teamsContainer");
       const subInfo = document.getElementById("subCountInfo");
+
       if (!state.teams || state.teams.length === 0) {
-        teamsEl.innerHTML = '<p class="hint">아직 5인 팀이 배정되지 않았습니다. 방장 모드에서 진행 방식을 선택한 뒤 팀 배정을 실행해 주세요.</p>';
+        teamsEl.innerHTML = '<p class="hint">아직 5인 팀이 배정되지 않았습니다. 방장 패널에서 진행 방식을 선택하고 팀 배정을 실행해 주세요.</p>';
         subInfo.textContent = "";
-      } else {
-        teamsEl.innerHTML = state.teams.map(t => {
-          const isMyTeam = myTeamObj && myTeamObj.id === t.id;
+        return;
+      }
+
+      const renderSingleTeamBox = (t) => {
+        const isMyTeam = myTeamObj && myTeamObj.id === t.id;
+        return `
+          <div class="team-box ${isMyTeam ? "my-team-box" : ""}">
+            <h4>
+              <span class="team-title-name">${t.name}${isMyTeam ? " · 내 팀" : ""}</span>
+              <span class="team-summary">${getTeamRoleSummary(t.members)}</span>
+            </h4>
+            ${t.members.map(m => {
+              const isMine = m.id === myPlayerId;
+              return `
+                <div class="team-member ${isMine ? "mine-highlight" : ""}">
+                  <span class="team-member-left">
+                    <span class="team-member-name">${m.name}${isMine ? " (나)" : ""}</span>
+                    ${renderStarsBadge(m.id)}
+                  </span>
+                  <span class="team-member-pos">${renderPosBadges(m.positions)}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      };
+
+      if (Array.isArray(state.groups) && state.groups.length > 0) {
+        const sortedGroups = [...state.groups].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+        const groupedIds = new Set();
+
+        let html = sortedGroups.map(grp => {
+          const grpTeams = (grp.teamIds || [])
+            .map(tid => state.teams.find(t => t.id === tid))
+            .filter(Boolean);
+          grpTeams.forEach(t => groupedIds.add(t.id));
+
           return `
-            <div class="team-box ${isMyTeam ? "my-team-box" : ""}">
-              <h4>
-                <span>${formatTeamFullLabel(t)} (5인)${isMyTeam ? " · 내 팀" : ""}</span>
-                <span class="team-summary">${getTeamRoleSummary(t.members)}</span>
-              </h4>
-              ${t.members.map(m => {
-                const isMine = m.id === myPlayerId;
-                return `
-                  <div class="team-member ${isMine ? "mine-highlight" : ""}">
-                    <span>${m.name}${renderStarsBadge(m.id)}${isMine ? " (나)" : ""}</span>
-                    <span>${renderPosBadges(m.positions)}</span>
-                  </div>
-                `;
-              }).join("")}
+            <div class="group-section-block">
+              <div class="group-section-title">
+                <span>${grp.name} (5인)</span>
+                <span class="hint" style="margin:0;">${grpTeams.length}팀</span>
+              </div>
+              <div class="teams-grid">
+                ${grpTeams.map(renderSingleTeamBox).join("")}
+              </div>
             </div>
           `;
         }).join("");
-        subInfo.textContent = state.reservePlayers && state.reservePlayers.length > 0
-          ? "대기/여분 인원: " + state.reservePlayers.map(p => p.name).join(", ")
-          : "모든 참여 인원 팀 배정 완료";
+
+        const leftovers = state.teams.filter(t => !groupedIds.has(t.id));
+        if (leftovers.length > 0) {
+          html += `
+            <div class="group-section-block">
+              <div class="group-section-title">
+                <span>기타 배정 팀 (5인)</span>
+                <span class="hint" style="margin:0;">${leftovers.length}팀</span>
+              </div>
+              <div class="teams-grid">${leftovers.map(renderSingleTeamBox).join("")}</div>
+            </div>
+          `;
+        }
+        teamsEl.innerHTML = html;
+      } else {
+        teamsEl.innerHTML = `
+          <div class="group-section-block">
+            <div class="group-section-title">
+              <span>배정된 팀 (5인)</span>
+              <span class="hint" style="margin:0;">${state.teams.length}팀</span>
+            </div>
+            <div class="teams-grid">${state.teams.map(renderSingleTeamBox).join("")}</div>
+          </div>
+        `;
       }
 
-      renderCompetitionArea();
-      renderHallOfFame();
-    };
+      subInfo.textContent = state.reservePlayers && state.reservePlayers.length > 0
+        ? "대기/여분 인원: " + state.reservePlayers.map(p => p.name).join(", ")
+        : "모든 참여 인원 팀 배정 완료";
+    }
 
     function renderCompetitionArea() {
       const titleEl = document.getElementById("activeCompetitionTitle");
@@ -1752,33 +2957,37 @@
       const bannerEl = document.getElementById("officialBannerArea");
       const bodyEl = document.getElementById("competitionBody");
 
+      const champsCut = getChampionsQualifyCount(state.teams.length);
       const formatTitleMap = {
-        friendly: `친선전 진행 (팀당 최대 ${state.maxFriendlyGames || 3}판)`,
-        league: "리그전 진행 (풀리그 순위표 & 일정)",
-        worldcup: "월드컵 모드 진행 (4팀 1조 조별리그 → 상위 2팀 결선 토너먼트)",
+        friendly: `친선모드 (상대별 ${state.maxFriendlyGames || 1}판씩 맞대결)`,
+        league: "리그모드 (단일 풀리그 순위표 & 일정)",
+        champions: `챔피언스리그모드 (풀리그 → 상위 ${champsCut || 4}팀 토너먼트)`,
+        worldcup: "월드컵모드 (4팀 1조 조별리그 → 상위 2팀 결선 토너먼트)",
         tournament: "토너먼트 대진표 진행"
       };
-      const prefix = state.eventTier === "official" ? `🏆 제 ${state.officialEdition}회 공식 · ` : "";
+      const prefix = state.teams.length > 0
+        ? (state.eventTier === "official" ? "🏆 공식 대회 모드 · " : "친목 모드 · ")
+        : "";
       titleEl.textContent = prefix + (formatTitleMap[state.activeFormat] || "진행 중인 매치");
-      metaEl.textContent = state.teams.length > 0 ? `총 ${state.teams.length}팀 편성` : "";
+      metaEl.textContent = state.teams.length > 0 ? `총 ${state.teams.length}팀 편성 · 승점 > 득실 > 다득점 > 승자승` : "";
 
-      // 공식 대회일 때 우승 확정 및 별(★) 수여 배너 표시
       if (state.eventTier === "official" && state.teams.length > 0) {
         const champTeam = detectChampionTeam();
+        const recordTitlePreview = resolveOfficialTitleLabel();
         bannerEl.innerHTML = `
           <div class="official-banner">
             <div>
-              <strong style="color:#ffd166; font-size:0.98rem;">🏆 제 ${state.officialEdition}회 공식 대회 진행 중</strong>
+              <strong style="color:#ffd166; font-size:0.98rem;">🏆 공식 대회 모드${state.officialCustomTitle ? " · " + state.officialCustomTitle : ""}</strong>
               <div style="font-size:0.83rem; color:var(--text); margin-top:2px;">
                 ${state.officialAwarded
-                  ? "이번 회차 공식 우승팀에 황금 별(★) 수여가 완료되었습니다!"
+                  ? "이번 공식 대회 우승팀에 별 수여가 완료되었습니다!"
                   : (champTeam
-                      ? `최종 우승 후보 확정: <strong>${champTeam.name}</strong> (${champTeam.members.map(m => m.name).join(", ")})`
-                      : "최종 우승팀이 결정되면 방장이 우승팀 선수들에게 황금 별(★)을 수여할 수 있습니다.")}
+                      ? `최종 우승팀 확정: <strong>${champTeam.name}</strong> (${champTeam.members.map(m => m.name).join(", ")}) → 기록명: <strong>${recordTitlePreview}</strong>`
+                      : `최종 우승팀이 결정되면 방장이 우승팀 선수들에게 공식 우승 별을 수여할 수 있습니다. (기록 예정명: ${recordTitlePreview})`)}
               </div>
             </div>
             ${isAdmin && !state.officialAwarded
-              ? `<button class="gold" onclick="awardOfficialChampionship()">🏆 [제 ${state.officialEdition}회] 공식 우승 확정 및 ★ 수여</button>`
+              ? `<button class="gold" onclick="awardOfficialChampionship()">🏆 공식 우승 확정 및 별 수여</button>`
               : ""}
           </div>
         `;
@@ -1787,7 +2996,7 @@
       }
 
       if (!state.teams || state.teams.length === 0) {
-        bodyEl.innerHTML = '<p class="hint">방장 모드에서 진행 방식을 선택하고 팀 배정을 실행하면 이곳에 경기 일정과 순위표/대진표가 표시됩니다.</p>';
+        bodyEl.innerHTML = '<p class="hint">방장 패널에서 진행 방식을 선택하고 팀 배정을 실행하면 이곳에 경기 일정과 순위표/대진표가 표시됩니다.</p>';
         return;
       }
 
@@ -1797,9 +3006,26 @@
       if (state.activeFormat === "friendly") {
         bodyEl.innerHTML = renderFriendlyHTML(myTeamId);
       } else if (state.activeFormat === "league") {
-        bodyEl.innerHTML = renderGroupsLeagueHTML(myTeamId, false);
+        bodyEl.innerHTML = renderGroupsLeagueHTML(myTeamId, "league", 0);
+      } else if (state.activeFormat === "champions") {
+        const cut = getChampionsQualifyCount(state.teams.length);
+        let html = renderGroupsLeagueHTML(myTeamId, "champions", cut);
+        if (isAdmin && cut >= 2) {
+          const roundLabel = cut === 16 ? "16강" : cut === 8 ? "8강" : cut === 4 ? "4강" : "결승";
+          html += `
+            <div style="margin:16px 0; padding:12px; border-radius:12px; background:rgba(41,121,255,0.12); border:1px solid rgba(41,121,255,0.4); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <span style="font-size:0.86rem;">풀리그 종료 후 <strong>상위 ${cut}팀 (${roundLabel})</strong>을 뽑아 시드 토너먼트를 생성합니다.</span>
+              <button class="primary" onclick="advanceChampionsKnockout()">상위 ${cut}팀 (${roundLabel}) 토너먼트 진출 확정</button>
+            </div>
+          `;
+        }
+        if (state.tournamentRounds && state.tournamentRounds.length > 0) {
+          html += `<h4 style="margin:18px 0 8px; color:var(--accent);">🏆 챔피언스리그 결선 토너먼트 대진표</h4>`;
+          html += renderTournamentHTML(myTeamId);
+        }
+        bodyEl.innerHTML = html;
       } else if (state.activeFormat === "worldcup") {
-        let html = renderGroupsLeagueHTML(myTeamId, true);
+        let html = renderGroupsLeagueHTML(myTeamId, "worldcup", 2);
         if (isAdmin) {
           html += `
             <div style="margin:16px 0; padding:12px; border-radius:12px; background:rgba(0,210,255,0.08); border:1px solid rgba(0,210,255,0.3); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -1809,7 +3035,7 @@
           `;
         }
         if (state.tournamentRounds && state.tournamentRounds.length > 0) {
-          html += `<h4 style="margin:18px 0 8px; color:var(--accent);">🏆 결선 토너먼트 대진표</h4>`;
+          html += `<h4 style="margin:18px 0 8px; color:var(--accent);">🏆 월드컵 결선 토너먼트 대진표</h4>`;
           html += renderTournamentHTML(myTeamId);
         }
         bodyEl.innerHTML = html;
@@ -1826,7 +3052,7 @@
         const stats = {};
         grp.teamIds.forEach(tid => {
           const t = state.teams.find(x => x.id === tid);
-          if (t) stats[tid] = { id: tid, name: t.name, scheduled: 0, played: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 };
+          if (t) stats[tid] = { id: tid, name: t.name, scheduled: 0, played: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
         });
 
         const grpMatches = state.friendlyMatches.filter(m => m.groupId === grp.id);
@@ -1840,9 +3066,16 @@
             stats[m.homeId].played++; stats[m.awayId].played++;
             stats[m.homeId].gf += hs; stats[m.homeId].ga += as;
             stats[m.awayId].gf += as; stats[m.awayId].ga += hs;
-            if (hs > as) { stats[m.homeId].w++; stats[m.awayId].l++; }
-            else if (hs < as) { stats[m.awayId].w++; stats[m.homeId].l++; }
-            else { stats[m.homeId].d++; stats[m.awayId].d++; }
+            if (hs > as) {
+              stats[m.homeId].w++; stats[m.homeId].pts += 3;
+              stats[m.awayId].l++;
+            } else if (hs < as) {
+              stats[m.awayId].w++; stats[m.awayId].pts += 3;
+              stats[m.homeId].l++;
+            } else {
+              stats[m.homeId].d++; stats[m.homeId].pts += 1;
+              stats[m.awayId].d++; stats[m.awayId].pts += 1;
+            }
           }
 
           const isMyMatch = myTeamId && (m.homeId === myTeamId || m.awayId === myTeamId);
@@ -1861,25 +3094,32 @@
           `;
         }).join("");
 
-        const rowsHtml = Object.values(stats).map(r => `
+        const sortedRows = sortStandingsRowsWithH2H(Object.values(stats), grpMatches);
+
+        const rowsHtml = sortedRows.map((r, idx) => `
           <tr class="${r.id === myTeamId ? "my-team-row" : ""}">
+            <td><strong>${idx + 1}</strong></td>
             <td class="left"><strong>${r.name}${r.id === myTeamId ? " (내 팀)" : ""}</strong></td>
-            <td><strong>${r.played}</strong> / ${r.scheduled}판</td>
+            <td>${r.played}/${r.scheduled}</td>
             <td>${r.w}</td>
             <td>${r.d}</td>
             <td>${r.l}</td>
             <td>${r.gf}</td>
             <td>${r.ga}</td>
             <td>${r.gf - r.ga}</td>
+            <td><strong>${r.pts}</strong></td>
           </tr>
         `).join("");
 
         return `
           <div class="group-card" style="margin-bottom:14px;">
-            <h4><span>${grp.name} 친선전 현황</span><span class="hint" style="margin:0;">팀당 최대 ${state.maxFriendlyGames}판</span></h4>
+            <h4>
+              <span>${grp.name} 친선모드 현황 (상대별 ${state.maxFriendlyGames || 1}판씩)</span>
+              <span class="hint" style="margin:0;">승점 (승3 · 무1 · 패0)</span>
+            </h4>
             <table>
               <thead>
-                <tr><th class="left">팀</th><th>진행</th><th>승</th><th>무</th><th>패</th><th>득</th><th>실</th><th>득실</th></tr>
+                <tr><th>순위</th><th class="left">팀</th><th>진행</th><th>승</th><th>무</th><th>패</th><th>득점</th><th>실점</th><th>득실</th><th>승점</th></tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
             </table>
@@ -1889,12 +3129,12 @@
       }).join("");
     }
 
-    function renderGroupsLeagueHTML(myTeamId, isWorldCup) {
+    function renderGroupsLeagueHTML(myTeamId, modeType, qualifyCut) {
       const standByGroup = computeStandingsByGroup(state.leagueMatches, state.groups);
       return `<div class="groups-grid">` + standByGroup.map(grp => {
         const grpMatches = state.leagueMatches.filter(m => m.groupId === grp.groupId);
         const rowsHtml = grp.rows.map((r, i) => {
-          const isQualify = isWorldCup && i < 2;
+          const isQualify = qualifyCut > 0 && i < qualifyCut;
           const isMine = r.id === myTeamId;
           return `
             <tr class="${isMine ? "my-team-row" : ""} ${isQualify ? "qualify-row" : ""}">
@@ -1904,6 +3144,8 @@
               <td>${r.w}</td>
               <td>${r.d}</td>
               <td>${r.l}</td>
+              <td>${r.gf}</td>
+              <td>${r.ga}</td>
               <td>${r.gf - r.ga}</td>
               <td><strong>${r.pts}</strong></td>
             </tr>
@@ -1927,15 +3169,21 @@
           `;
         }).join("");
 
+        const hintBadge = modeType === "worldcup"
+          ? '<span class="hint" style="margin:0; color:#7ef9bd;">초록줄 상위 2팀 결선 진출 · 승점(승3·무1·패0)</span>'
+          : (modeType === "champions" && qualifyCut > 0
+              ? `<span class="hint" style="margin:0; color:#7ef9bd;">초록줄 상위 ${qualifyCut}팀 진출 · 승점(승3·무1·패0)</span>`
+              : '<span class="hint" style="margin:0;">승점 (승3 · 무1 · 패0)</span>');
+
         return `
           <div class="group-card">
             <h4>
               <span>${grp.groupName} 순위표</span>
-              ${isWorldCup ? '<span class="hint" style="margin:0; color:#7ef9bd;">초록줄 상위 2팀 결선 진출</span>' : ""}
+              ${hintBadge}
             </h4>
             <table>
               <thead>
-                <tr><th>순위</th><th class="left">팀</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득실</th><th>승점</th></tr>
+                <tr><th>순위</th><th class="left">팀</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득점</th><th>실점</th><th>득실</th><th>승점</th></tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
             </table>
@@ -2011,24 +3259,140 @@
       return html;
     }
 
-    function renderHallOfFame() {
-      const container = document.getElementById("hallOfFameContainer");
-      if (!state.hallOfFame || state.hallOfFame.length === 0) {
-        container.innerHTML = '<p class="hint">아직 기록된 공식 대회 우승 이력이 없습니다. 공식 대회를 개최하고 우승팀에 황금 별(★)을 수여해 보세요!</p>';
-        return;
+    function updateSortHeaderUI() {
+      const statusBadge = document.getElementById("recordSortStatus");
+      const thName = document.getElementById("thName");
+      const thStars = document.getElementById("thStars");
+      const thEntries = document.getElementById("thEntries");
+      const thTeamRec = document.getElementById("thTeamRecord");
+      if (!statusBadge || !thName || !thStars || !thEntries || !thTeamRec) return;
+
+      [thName, thStars, thEntries, thTeamRec].forEach(el => el.classList.remove("active-sort"));
+
+      thName.textContent = "선수 (이름순)";
+      thStars.textContent = "공식 별 ↕";
+      thEntries.textContent = "누적 참여(경기) ↕";
+      thTeamRec.textContent = "소속팀 전적(승·무·패) ↕";
+
+      if (recordSortMode === "name") {
+        statusBadge.textContent = "정렬: 선수 이름 순";
+        thName.classList.add("active-sort");
+        thName.textContent = "선수 (이름순 ✓)";
+      } else if (recordSortMode === "stars_desc") {
+        statusBadge.textContent = "정렬: 공식 별 많은 순";
+        thStars.classList.add("active-sort");
+        thStars.textContent = "공식 별 ▼";
+      } else if (recordSortMode === "entries_desc") {
+        statusBadge.textContent = "정렬: 누적 참여 많은 순";
+        thEntries.classList.add("active-sort");
+        thEntries.textContent = "누적 참여(경기) ▼";
+      } else if (recordSortMode === "entries_asc") {
+        statusBadge.textContent = "정렬: 누적 참여 적은 순";
+        thEntries.classList.add("active-sort");
+        thEntries.textContent = "누적 참여(경기) ▲";
+      } else if (recordSortMode === "wins_desc") {
+        statusBadge.textContent = "정렬: 소속팀 승 많은 순";
+        thTeamRec.classList.add("active-sort");
+        thTeamRec.textContent = "소속팀 전적 (승 많은순 ▼)";
+      } else if (recordSortMode === "losses_desc") {
+        statusBadge.textContent = "정렬: 소속팀 패 많은 순";
+        thTeamRec.classList.add("active-sort");
+        thTeamRec.textContent = "소속팀 전적 (패 많은순 ▼)";
       }
-      container.innerHTML = state.hallOfFame.map(item => `
-        <div class="hall-item">
-          <div>
-            <span class="official-pill" style="margin-right:6px;">${item.title}</span>
-            <strong style="color:#ffd166;">${item.teamName}</strong>
-            <span style="margin-left:8px; font-size:0.88rem;">${(item.members || []).join(", ")}</span>
-          </div>
-          <span class="hint" style="margin:0;">${item.date || ""}</span>
-        </div>
-      `).join("");
     }
 
+    function renderRecordsRoom() {
+      updateSortHeaderUI();
+      const tbody = document.getElementById("recordsTableBody");
+      if (!tbody) return;
+      const keyword = (document.getElementById("recordSearchInput")?.value || "").trim().toLowerCase();
+
+      const filtered = [...state.players]
+        .filter(p => !keyword || p.name.toLowerCase().includes(keyword))
+        .sort((a, b) => {
+          if (recordSortMode === "stars_desc") {
+            return getPlayerStarCount(b) - getPlayerStarCount(a) || (Number(b.entries) || 0) - (Number(a.entries) || 0) || a.name.localeCompare(b.name, "ko");
+          }
+          if (recordSortMode === "entries_desc") {
+            return (Number(b.entries) || 0) - (Number(a.entries) || 0) || (Number(b.teamW) || 0) - (Number(a.teamW) || 0) || a.name.localeCompare(b.name, "ko");
+          }
+          if (recordSortMode === "entries_asc") {
+            return (Number(a.entries) || 0) - (Number(b.entries) || 0) || a.name.localeCompare(b.name, "ko");
+          }
+          if (recordSortMode === "wins_desc") {
+            return (Number(b.teamW) || 0) - (Number(a.teamW) || 0) || (Number(b.entries) || 0) - (Number(a.entries) || 0) || a.name.localeCompare(b.name, "ko");
+          }
+          if (recordSortMode === "losses_desc") {
+            return (Number(b.teamL) || 0) - (Number(a.teamL) || 0) || (Number(b.entries) || 0) - (Number(a.entries) || 0) || a.name.localeCompare(b.name, "ko");
+          }
+          return a.name.localeCompare(b.name, "ko");
+        });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}" style="color:var(--muted);">표시할 등록선수가 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const isMine = p.id === myPlayerId;
+        const w = Number(p.teamW) || 0;
+        const d = Number(p.teamD) || 0;
+        const l = Number(p.teamL) || 0;
+        const entries = Number(p.entries) || 0;
+        const titlesArr = Array.isArray(p.titles) ? p.titles : [];
+        const isTitleExpanded = expandedTitlePlayers.has(p.id);
+        const titlesText = summarizeTitlesText(titlesArr, isTitleExpanded);
+        const showDetailBtn = titlesArr.length > 2;
+
+        return `
+          <tr class="${isMine ? "my-team-row" : ""}">
+            <td class="left">
+              <strong>${p.name}</strong>${isMine ? ' <span class="team-badge" style="background:rgba(0,230,118,0.16); color:#8affc7; border-color:rgba(0,230,118,0.45);">나</span>' : ""}${p.isTest ? ' <span class="team-badge reserve">테스트</span>' : ""}
+              <div style="margin-top:2px;">${renderPosBadges(p.positions)}</div>
+            </td>
+            <td>${renderStarsBadge(p) || '<span class="hint" style="margin:0;">-</span>'}</td>
+            <td><strong>${entries}경기</strong></td>
+            <td>${w}승 ${d}무 ${l}패</td>
+            <td class="left" style="font-size:0.82rem; color:${titlesArr.length ? "#ffd166" : "var(--muted)"};">
+              ${titlesArr.length > 0 ? `<strong>${titlesArr.length}회 우승</strong> · ` : ""}${titlesText}
+              ${showDetailBtn ? `<button type="button" class="title-detail-btn" onclick="toggleTitleDetail(event,'${p.id}')">${isTitleExpanded ? "간략히" : "상세보기"}</button>` : ""}
+            </td>
+            ${isAdmin ? `<td><button style="padding:4px 8px; font-size:0.75rem;" class="danger" onclick="deletePlayerRecord('${p.id}')">삭제</button></td>` : ""}
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderHallOfFame() {
+      const container = document.getElementById("hallOfFameContainer");
+      if (!container) return;
+      const list = (state.hallOfFame || []).filter(item =>
+        hofFilterMode === "all" ? true : (item.format || "worldcup") === hofFilterMode
+      );
+
+      if (list.length === 0) {
+        container.innerHTML = '<p class="hint">선택한 모드의 공식 대회 우승 기록이 없습니다.</p>';
+        return;
+      }
+      container.innerHTML = list.map(item => {
+        const pillCls = getModePillClass(item.format || "worldcup");
+        return `
+          <div class="hall-item">
+            <div>
+              <span class="official-pill ${pillCls}" style="margin-right:6px;">${item.title}</span>
+              <strong style="color:#ffd166;">${item.teamName}</strong>
+              <span style="margin-left:8px; font-size:0.88rem;">${(item.members || []).join(", ")}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="hint" style="margin:0;">${item.date || ""}</span>
+              ${isAdmin ? `<button style="padding:4px 9px; font-size:0.76rem;" class="danger" onclick="deleteHallOfFameRecord('${item.id}')">삭제</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    rebuildFormatSelectOptions(state.eventTier, state.activeFormat);
     renderAll();
     initFirebaseSync();
   </script>
