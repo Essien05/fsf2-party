@@ -317,7 +317,7 @@
       justify-content: flex-end;
     }
 
-    /* 방장 모드 전용 전체 선수 등록 현황 (읽기/확인 전용) */
+    /* 방장 모드 전용 전체 선수 등록 현황 (체크박스로 배정 대상 선별) */
     .admin-roster-card {
       border-color: rgba(255, 179, 0, 0.35);
     }
@@ -349,11 +349,19 @@
       font-size: 0.98rem;
       font-weight: 800;
     }
+    .admin-roster-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
     .roster-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
       gap: 8px;
-      max-height: 300px;
+      max-height: 310px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -369,10 +377,26 @@
       background: var(--bg-card-2);
       border: 1px solid var(--border);
       min-width: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .roster-item:hover {
+      background: #1e2a45;
+    }
+    .roster-item.is-picked {
+      border-color: rgba(0, 210, 255, 0.55);
+      background: rgba(0, 210, 255, 0.08);
     }
     .roster-item.is-absent {
       opacity: 0.78;
-      border-color: rgba(255, 59, 92, 0.28);
+    }
+    .roster-check-input {
+      width: 17px;
+      height: 17px;
+      accent-color: #00d2ff;
+      cursor: pointer;
+      flex-shrink: 0;
     }
     .roster-item-info {
       min-width: 0;
@@ -839,7 +863,7 @@
       </p>
     </div>
 
-    <!-- 방장 모드 전용: 전체 선수 등록 현황 (참여/불참 실시간 확인 전용) -->
+    <!-- 방장 모드 전용: 전체 선수 등록 현황 (체크박스로 실제 배정 인원 선별) -->
     <div id="adminRosterCard" class="card admin-roster-card" style="display:none;">
       <div class="card-title collapsible-header" onclick="toggleSectionCollapse('adminRoster')">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -850,10 +874,17 @@
 
       <div id="adminRosterCollapsibleBody" class="collapsible-body">
         <div id="adminRosterSummaryStrip" class="admin-summary-strip"></div>
-        <div class="filter-tabs" id="adminRosterFilterTabs">
-          <button type="button" class="filter-tab-btn active" onclick="setAdminRosterFilter('all')">전체</button>
-          <button type="button" class="filter-tab-btn" onclick="setAdminRosterFilter('attending')">참여중</button>
-          <button type="button" class="filter-tab-btn" onclick="setAdminRosterFilter('absent')">불참중</button>
+        <div class="admin-roster-toolbar">
+          <div class="filter-tabs" id="adminRosterFilterTabs" style="margin-bottom:0;">
+            <button type="button" class="filter-tab-btn active" onclick="setAdminRosterFilter('all')">전체</button>
+            <button type="button" class="filter-tab-btn" onclick="setAdminRosterFilter('attending')">참여중</button>
+            <button type="button" class="filter-tab-btn" onclick="setAdminRosterFilter('absent')">불참중</button>
+            <button type="button" class="filter-tab-btn" onclick="setAdminRosterFilter('picked')">체크됨</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="success" style="padding:5px 10px; font-size:0.78rem;" onclick="pickAttendingPlayers()">참여중 전원 선택</button>
+            <button type="button" style="padding:5px 10px; font-size:0.78rem;" onclick="clearPickedPlayers()">선택 모두 해제</button>
+          </div>
         </div>
         <div style="margin-bottom:10px;">
           <input id="adminRosterSearchInput" type="text" placeholder="등록 선수 닉네임 검색..." oninput="renderAdminRosterSection()" />
@@ -1003,8 +1034,8 @@
     };
 
     const ADMIN_PASSCODE = "6694";
-    const STORAGE_KEY = "fsf2_friendly_v28";
-    const MY_PLAYER_KEY = "fsf2_my_player_id_v28";
+    const STORAGE_KEY = "fsf2_friendly_v29";
+    const MY_PLAYER_KEY = "fsf2_my_player_id_v29";
     const DOC_PATH = ["fsf2_friendly_room", "main_state"];
 
     const CLUB_NAME_POOL_PRIMARY = [
@@ -1043,6 +1074,26 @@
     let adminRosterFilterMode = "all";
     let hofFilterMode = "all";
     const expandedTitlePlayers = new Set();
+
+    // 방장 전용 실제 배정 체크 목록 (로컬 세션 상태: 회원 원본 attending 값은 변경하지 않음)
+    const adminPickedIds = new Set();
+    const adminKnownIds = new Set();
+
+    function syncAdminPickedWithPlayers() {
+      const currentIds = new Set(state.players.map(p => p.id));
+      for (const id of [...adminPickedIds]) {
+        if (!currentIds.has(id)) adminPickedIds.delete(id);
+      }
+      for (const id of [...adminKnownIds]) {
+        if (!currentIds.has(id)) adminKnownIds.delete(id);
+      }
+      state.players.forEach(p => {
+        if (!adminKnownIds.has(p.id)) {
+          adminKnownIds.add(p.id);
+          if (p.attending) adminPickedIds.add(p.id);
+        }
+      });
+    }
 
     function loadMyPlayerId() {
       try { return localStorage.getItem(MY_PLAYER_KEY) || null; } catch (e) { return null; }
@@ -1309,11 +1360,35 @@
 
     window.setAdminRosterFilter = function (mode) {
       adminRosterFilterMode = mode;
-      const tabNames = ["all", "attending", "absent"];
+      const tabNames = ["all", "attending", "absent", "picked"];
       const btns = document.querySelectorAll("#adminRosterFilterTabs .filter-tab-btn");
       btns.forEach((btn, idx) => {
         btn.classList.toggle("active", tabNames[idx] === mode);
       });
+      renderAdminRosterSection();
+    };
+
+    window.toggleAdminPick = function (playerId) {
+      if (!isAdmin) return;
+      if (adminPickedIds.has(playerId)) adminPickedIds.delete(playerId);
+      else adminPickedIds.add(playerId);
+      renderAdminRosterSection();
+    };
+
+    window.pickAttendingPlayers = function () {
+      if (!isAdmin) return;
+      adminPickedIds.clear();
+      state.players.forEach(p => {
+        adminKnownIds.add(p.id);
+        if (p.attending) adminPickedIds.add(p.id);
+      });
+      renderAdminRosterSection();
+    };
+
+    window.clearPickedPlayers = function () {
+      if (!isAdmin) return;
+      adminPickedIds.clear();
+      state.players.forEach(p => adminKnownIds.add(p.id));
       renderAdminRosterSection();
     };
 
@@ -1326,10 +1401,13 @@
       }
       cardEl.style.display = "block";
 
+      syncAdminPickedWithPlayers();
+
       const total = state.players.length;
       const attendingCnt = state.players.filter(p => p.attending).length;
       const absentCnt = total - attendingCnt;
-      const teamEstimate = Math.floor(attendingCnt / 5);
+      const pickedCnt = state.players.filter(p => adminPickedIds.has(p.id)).length;
+      const teamEstimate = Math.floor(pickedCnt / 5);
 
       const stripEl = document.getElementById("adminRosterSummaryStrip");
       if (stripEl) {
@@ -1346,9 +1424,9 @@
             <span class="admin-summary-label">불참중</span>
             <strong class="admin-summary-val" style="color:#ff9eb0;">${absentCnt}명</strong>
           </div>
-          <div class="admin-summary-box">
-            <span class="admin-summary-label">예상 5인 팀</span>
-            <strong class="admin-summary-val" style="color:var(--accent);">${teamEstimate}팀</strong>
+          <div class="admin-summary-box" style="border-color:rgba(0,210,255,0.4);">
+            <span class="admin-summary-label">배정 선택</span>
+            <strong class="admin-summary-val" style="color:var(--accent);">${pickedCnt}명 (예상 ${teamEstimate}팀)</strong>
           </div>
         `;
       }
@@ -1361,10 +1439,11 @@
         .filter(p => {
           if (adminRosterFilterMode === "attending" && !p.attending) return false;
           if (adminRosterFilterMode === "absent" && p.attending) return false;
+          if (adminRosterFilterMode === "picked" && !adminPickedIds.has(p.id)) return false;
           if (keyword && !p.name.toLowerCase().includes(keyword)) return false;
           return true;
         })
-        .sort((a, b) => Number(b.attending) - Number(a.attending) || a.name.localeCompare(b.name, "ko"));
+        .sort((a, b) => Number(adminPickedIds.has(b.id)) - Number(adminPickedIds.has(a.id)) || Number(b.attending) - Number(a.attending) || a.name.localeCompare(b.name, "ko"));
 
       if (sorted.length === 0) {
         listEl.innerHTML = '<div class="hint" style="grid-column:1/-1; margin:4px 0;">조건에 해당하는 등록 선수가 없습니다.</div>';
@@ -1373,8 +1452,10 @@
 
       listEl.innerHTML = sorted.map(p => {
         const isAtt = Boolean(p.attending);
+        const isPicked = adminPickedIds.has(p.id);
         return `
-          <div class="roster-item ${isAtt ? "" : "is-absent"}">
+          <div class="roster-item ${isPicked ? "is-picked" : ""} ${isAtt ? "" : "is-absent"}" onclick="toggleAdminPick('${p.id}')">
+            <input type="checkbox" class="roster-check-input" ${isPicked ? "checked" : ""} onclick="event.stopPropagation(); toggleAdminPick('${p.id}')" />
             <div class="roster-item-info">
               <div class="roster-item-name">
                 <span>${p.name}</span>
@@ -1807,6 +1888,7 @@
       const pw = prompt("방장 비밀번호를 입력하세요.");
       if (pw === ADMIN_PASSCODE) {
         isAdmin = true;
+        syncAdminPickedWithPlayers();
         syncAdminControlsFromState();
         updateAdminUI();
         renderAll();
@@ -2028,6 +2110,8 @@
       if (!p) return;
       if (!confirm(`'${p.name}' 선수의 등록 및 전적 기록을 삭제할까요?`)) return;
       if (id === myPlayerId) saveMyPlayerId(null);
+      adminPickedIds.delete(id);
+      adminKnownIds.delete(id);
       state.players = state.players.filter(x => x.id !== id);
       saveState();
     };
@@ -2065,15 +2149,16 @@
       return positions[Math.floor(Math.random() * positions.length)];
     }
 
-    function buildTeamsFromAttending() {
-      const attending = state.players.filter(p => p.attending);
-      if (attending.length < 5) {
-        alert("5인 팀 배정을 위해 참여 체크된 선수가 최소 5명 이상 필요합니다. (현재 " + attending.length + "명)");
+    function buildTeamsFromPicked() {
+      syncAdminPickedWithPlayers();
+      const chosen = state.players.filter(p => adminPickedIds.has(p.id));
+      if (chosen.length < 5) {
+        alert("5인 팀 배정을 위해 체크박스로 선택된 선수가 최소 5명 이상 필요합니다. (현재 선택 " + chosen.length + "명)");
         return null;
       }
 
       const mode = document.getElementById("assignMode").value;
-      const teamCount = Math.floor(attending.length / 5);
+      const teamCount = Math.floor(chosen.length / 5);
       const clubNames = pickRandomClubNames(teamCount);
 
       const teams = Array.from({ length: teamCount }, (_, idx) => ({
@@ -2082,7 +2167,7 @@
         members: []
       }));
 
-      const shuffledAll = shuffle(attending);
+      const shuffledAll = shuffle(chosen);
       const activePool = shuffledAll.slice(0, teamCount * 5);
       const reserve = shuffledAll.slice(teamCount * 5);
 
@@ -2287,7 +2372,7 @@
       let reserve = state.reservePlayers;
 
       if (actionType === "new") {
-        const built = buildTeamsFromAttending();
+        const built = buildTeamsFromPicked();
         if (!built) return;
         teams = built.teams;
         reserve = built.reserve;
