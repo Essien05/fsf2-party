@@ -141,19 +141,33 @@
     .tag-df { background: rgba(41,121,255,0.2); color: #9ec2ff; border: 1px solid rgba(41,121,255,0.45); }
     .tag-all { background: rgba(255,179,0,0.2); color: #ffd166; border: 1px solid rgba(255,179,0,0.5); }
 
-    /* 역포지션 배정 시 원래 포지션 보조 태그 */
-    .orig-pos-tag {
-      display: inline-block;
-      padding: 1px 5px;
-      border-radius: 6px;
-      font-size: 0.66rem;
-      font-weight: 700;
-      background: rgba(255, 179, 0, 0.12);
-      color: #ffd166;
-      border: 1px dashed rgba(255, 209, 102, 0.5);
+    /* 역할 포지션과 분리된 주포지션 포인트 스타일 */
+    .pos-divider {
+      color: rgba(255, 255, 255, 0.22);
+      font-size: 0.72rem;
+      margin: 0 2px;
+      user-select: none;
+    }
+    .main-pos-point {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px 1px 5px;
+      border-left: 2px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.67rem;
+      line-height: 1.25;
       white-space: nowrap;
       flex-shrink: 0;
-      line-height: 1.25;
+    }
+    .main-pos-label {
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .main-pos-val {
+      color: #fbbf24;
+      font-weight: 800;
     }
 
     /* 5진법 별 색상 (1회 별과 동일한 크기 고정) */
@@ -579,7 +593,7 @@
     .team-member-pos {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       flex-shrink: 0;
       white-space: nowrap;
     }
@@ -867,7 +881,7 @@
         <button class="gold" onclick="autoSimulateToChampion()">우승까지 다이렉트 진행</button>
       </div>
       <p class="hint">
-        • <strong>팀 배정 기준</strong>: <strong>포지션 균형 배정</strong>은 내 카드 포지션대로 밸런스 편성, <strong>역포지션 랜덤 배정</strong>은 평소 안 하던 포지션 위주로 뒤집어 주되 팀별 공·미·수 최소 1명씩 필수 유지(원래 포지션 함께 표시).<br/>
+        • <strong>팀 배정 기준</strong>: <strong>포지션 균형 배정</strong>은 내 카드 포지션대로 밸런스 편성, <strong>역포지션 랜덤 배정</strong>은 평소 안 하던 포지션 위주로 뒤집어 주되 팀별 공·미·수 최소 1명씩 필수 유지(주포지션 포인트 병기).<br/>
         • <strong>순위 산정 기준</strong>: 승점(승3·무1·패0) → 득실차 → 다득점 → 승자승(동률 팀 간 맞대결 우위) → 다승 순으로 자동 정렬됩니다.
       </p>
     </div>
@@ -1941,8 +1955,8 @@
     function formatShortPosList(positions) {
       if (!positions || positions.length === 0) return "미지정";
       if (positions.length === 3) return "올라운더";
-      const map = { FW: "공", MF: "미", DF: "수" };
-      return positions.map(p => map[p] || p).join("/");
+      const map = { FW: "공격", MF: "미드", DF: "수비" };
+      return positions.map(p => map[p] || p).join("·");
     }
 
     function renderPosBadges(positions) {
@@ -1958,14 +1972,22 @@
       return positions.map(p => map[p] || "").join("");
     }
 
+    // 역할 포지션 배지 + 주포지션 별도 포인트 렌더링
     function renderTeamMemberPosHTML(member) {
       const curPos = member.positions || [];
       const curBadges = renderPosBadges(curPos);
       const isReverse = Boolean(member.isReversePos) && Array.isArray(member.originalPositions) && member.originalPositions.length > 0;
       if (!isReverse) return curBadges;
 
-      const origShort = formatShortPosList(member.originalPositions);
-      return `${curBadges}<span class="orig-pos-tag" title="원래 포지션: ${origShort}">원:${origShort}</span>`;
+      const mainPosLabel = formatShortPosList(member.originalPositions);
+      return `
+        ${curBadges}
+        <span class="pos-divider">|</span>
+        <span class="main-pos-point" title="주포지션: ${mainPosLabel}">
+          <span class="main-pos-label">주포지션</span>
+          <span class="main-pos-val">${mainPosLabel}</span>
+        </span>
+      `;
     }
 
     function getPlayerTeamObj(player) {
@@ -2000,9 +2022,10 @@
       return grpName ? `${grpName} · ${team.name}` : team.name;
     }
 
+    // 팀 카드 상단 요약: 공·미·수 비율만 표시 ('역N' 제거)
     function getTeamRoleSummary(members) {
       if (!Array.isArray(members) || members.length === 0) return "";
-      let fw = 0, mf = 0, df = 0, all = 0, revCnt = 0;
+      let fw = 0, mf = 0, df = 0, all = 0;
       members.forEach(m => {
         const pos = m.positions || [];
         if (pos.length === 3) all++;
@@ -2011,14 +2034,12 @@
           if (pos.includes("MF")) mf++;
           if (pos.includes("DF")) df++;
         }
-        if (m.isReversePos) revCnt++;
       });
       const parts = [];
       if (fw) parts.push(`공${fw}`);
       if (mf) parts.push(`미${mf}`);
       if (df) parts.push(`수${df}`);
       if (all) parts.push(`올${all}`);
-      if (revCnt > 0) parts.push(`역${revCnt}`);
       return parts.join("·");
     }
 
@@ -2820,6 +2841,7 @@
       saveState();
     };
 
+    // PNG 저장: 역할 포지션 배지 + 주포지션 별도 포인트 렌더링
     window.saveTeamsImagePng = function () {
       if (!state.teams || state.teams.length === 0) {
         alert("먼저 팀 배정을 실행해 주세요.");
@@ -2842,7 +2864,7 @@
       }
 
       const cols = Math.min(4, Math.max(1, Math.max(...sections.map(s => s.teams.length))));
-      const cardW = 325;
+      const cardW = 345;
       const cardH = 266;
       const gap = 16;
       const padX = 24;
@@ -2940,18 +2962,18 @@
             ctx.fill();
 
             ctx.fillStyle = "#f3f6fc";
-            ctx.font = "700 13px 'Noto Sans KR', sans-serif";
+            ctx.font = "700 12.5px 'Noto Sans KR', sans-serif";
             const nameText = m.name;
-            ctx.fillText(nameText, x + 20, my + 22);
+            ctx.fillText(nameText, x + 18, my + 21);
             const nameWidth = ctx.measureText(nameText).width;
 
             const starCnt = getPlayerStarCount(m.id);
             if (starCnt > 0) {
               const starsList = decomposeBase5Stars(starCnt);
-              ctx.font = "900 11px 'Noto Sans KR', sans-serif";
+              ctx.font = "900 10.5px 'Noto Sans KR', sans-serif";
               const totalTextW = starsList.reduce((acc) => acc + ctx.measureText("★").width, 0);
               const sw = totalTextW + 10;
-              const sx = x + 20 + nameWidth + 6;
+              const sx = x + 18 + nameWidth + 5;
               ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
               roundRect(ctx, sx, my + 8, sw, 18, 9);
               ctx.fill();
@@ -2983,19 +3005,39 @@
             let rightCursor = x + cardW - 18;
 
             if (m.isReversePos && Array.isArray(m.originalPositions) && m.originalPositions.length > 0) {
-              const origLabel = `원:${formatShortPosList(m.originalPositions)}`;
+              const prefixTxt = "주포지션 ";
+              const valTxt = formatShortPosList(m.originalPositions);
               ctx.font = "700 10px 'Noto Sans KR', sans-serif";
-              const ow = ctx.measureText(origLabel).width + 10;
-              const ox = rightCursor - ow;
-              ctx.fillStyle = "rgba(255, 179, 0, 0.14)";
-              roundRect(ctx, ox, my + 9, ow, 16, 6);
+              const pwTxt = ctx.measureText(prefixTxt).width;
+              ctx.font = "800 10px 'Noto Sans KR', sans-serif";
+              const vwTxt = ctx.measureText(valTxt).width;
+              const boxW = pwTxt + vwTxt + 12;
+              const bx = rightCursor - boxW;
+              const by = my + 9;
+              const bh = 16;
+
+              ctx.fillStyle = "rgba(245, 158, 11, 0.12)";
+              roundRect(ctx, bx, by, boxW, bh, 4);
               ctx.fill();
-              ctx.strokeStyle = "rgba(255, 209, 102, 0.55)";
-              ctx.lineWidth = 1;
-              ctx.stroke();
-              ctx.fillStyle = "#ffd166";
-              ctx.fillText(origLabel, ox + 5, my + 20);
-              rightCursor = ox - 4;
+
+              ctx.fillStyle = "#f59e0b";
+              ctx.fillRect(bx, by, 2.5, bh);
+
+              ctx.font = "700 10px 'Noto Sans KR', sans-serif";
+              ctx.fillStyle = "#cbd5e1";
+              ctx.fillText(prefixTxt, bx + 6, by + 11.5);
+
+              ctx.font = "800 10px 'Noto Sans KR', sans-serif";
+              ctx.fillStyle = "#fbbf24";
+              ctx.fillText(valTxt, bx + 6 + pwTxt, by + 11.5);
+
+              rightCursor = bx - 5;
+              ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+              ctx.font = "700 11px 'Noto Sans KR', sans-serif";
+              const sepW = ctx.measureText("|").width;
+              rightCursor -= sepW;
+              ctx.fillText("|", rightCursor, my + 21);
+              rightCursor -= 5;
             }
 
             const posList = (m.positions || []).length === 3 ? ["ALL"] : (m.positions || []);
@@ -3008,8 +3050,8 @@
                 ALL: { label: "올라운더", bg: "rgba(255,179,0,0.22)", border: "rgba(255,179,0,0.55)", text: "#ffd166" }
               };
               const st = styleMap[code] || styleMap.ALL;
-              ctx.font = "800 11px 'Noto Sans KR', sans-serif";
-              const pw = ctx.measureText(st.label).width + 14;
+              ctx.font = "800 10.5px 'Noto Sans KR', sans-serif";
+              const pw = ctx.measureText(st.label).width + 12;
               const px = rightCursor - pw;
               ctx.fillStyle = st.bg;
               roundRect(ctx, px, my + 8, pw, 18, 9);
@@ -3018,7 +3060,7 @@
               ctx.lineWidth = 1;
               ctx.stroke();
               ctx.fillStyle = st.text;
-              ctx.fillText(st.label, px + 7, my + 21);
+              ctx.fillText(st.label, px + 6, my + 21);
               rightCursor = px - 4;
             }
           });
