@@ -170,6 +170,21 @@
       font-weight: 800;
     }
 
+    .member-swap-btn {
+      padding: 2px 6px;
+      font-size: 0.68rem;
+      border-radius: 6px;
+      background: rgba(255, 179, 0, 0.14);
+      border: 1px solid rgba(255, 179, 0, 0.4);
+      color: #ffd166;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .member-swap-btn:hover {
+      background: rgba(255, 179, 0, 0.28);
+      transform: none;
+    }
+
     /* 5진법 별 색상 (1회 별과 동일한 크기 고정) */
     .star-gold {
       color: #ffd166;
@@ -785,6 +800,63 @@
     .records-scroll::-webkit-scrollbar { width: 6px; }
     .records-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 999px; }
     .hint { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+
+    /* 방장 전용 모달 (선수 교체 / 전적 보정) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+    }
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffd166;
+      margin-bottom: 8px;
+    }
+    .adjust-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .adjust-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .adjust-controls button {
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+    }
+    .adjust-controls input {
+      width: 58px;
+      text-align: center;
+      padding: 5px;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
@@ -860,6 +932,7 @@
           <select id="assignMode">
             <option value="balanced">포지션 균형 배정 (내 포지션 기준)</option>
             <option value="reverse_pos">역포지션 랜덤 배정 (미등록 포지션 · 공/미/수 각 1↑)</option>
+            <option value="full_random">완전 랜덤 배정 (주포지션·역포지션 무관)</option>
           </select>
         </div>
       </div>
@@ -881,7 +954,7 @@
         <button class="gold" onclick="autoSimulateToChampion()">우승까지 다이렉트 진행</button>
       </div>
       <p class="hint">
-        • <strong>팀 배정 기준</strong>: <strong>포지션 균형 배정</strong>은 내 카드 포지션대로 밸런스 편성, <strong>역포지션 랜덤 배정</strong>은 평소 안 하던 포지션 위주로 뒤집어 주되 팀별 공·미·수 최소 1명씩 필수 유지(주포지션 포인트 병기).<br/>
+        • <strong>팀 배정 기준</strong>: <strong>포지션 균형 배정</strong>은 내 포지션 기준 편성, <strong>역포지션 랜덤 배정</strong>은 평소 안 하던 포지션 위주 편성(공·미·수 각 1명 이상), <strong>완전 랜덤 배정</strong>은 포지션 균형이나 제한 없이 5명씩 무작위 편성됩니다.<br/>
         • <strong>순위 산정 기준</strong>: 승점(승3·무1·패0) → 득실차 → 다득점 → 승자승(동률 팀 간 맞대결 우위) → 다승 순으로 자동 정렬됩니다.
       </p>
     </div>
@@ -1012,7 +1085,7 @@
         </div>
         <p class="hint">
           • <strong>누적 참여(경기)</strong> 클릭 시: 많은 순(▼) → 적은 순(▲) → 이름순으로 돌아갑니다.<br/>
-          • 공식 우승 전적이 3회 이상이면 모드별 횟수로 요약되며, <strong>상세보기</strong>를 누르면 회차별 목록이 펼쳐집니다.
+          • 방장 모드에서 <strong>[보정]</strong>을 누르면 이미 종료된 회차의 누적 승·무·패를 수동 조정할 수 있습니다.
         </p>
       </div>
     </div>
@@ -1040,6 +1113,64 @@
     </div>
   </div>
 
+  <!-- 방장 전용 모달 1: 팀 선수 교체(대타) -->
+  <div id="swapModal" class="modal-backdrop" onclick="if(event.target===this) closeSwapModal()">
+    <div class="modal-box">
+      <div class="modal-title">🔄 팀 멤버 교체 (대타 지정)</div>
+      <p id="swapModalDesc" class="hint" style="margin-top:0; margin-bottom:10px;"></p>
+      <label for="swapTargetSelect" style="margin-top:0;">교체 투입할 선수 선택</label>
+      <select id="swapTargetSelect"></select>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" onclick="closeSwapModal()">취소</button>
+        <button type="button" class="primary" onclick="confirmTeamMemberSwap()">교체 확정</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 방장 전용 모달 2: 누적 승·무·패 수동 보정 -->
+  <div id="adjustModal" class="modal-backdrop" onclick="if(event.target===this) closeAdjustModal()">
+    <div class="modal-box">
+      <div class="modal-title">✏️ 누적 승·무·패 수동 보정</div>
+      <p id="adjustModalDesc" class="hint" style="margin-top:0; margin-bottom:10px;"></p>
+
+      <div class="adjust-row">
+        <span><strong>승 (W)</strong> 보정값</span>
+        <div class="adjust-controls">
+          <button type="button" onclick="stepAdjustValue('adjW', -1)">-1</button>
+          <input id="adjW" type="number" value="0" />
+          <button type="button" onclick="stepAdjustValue('adjW', 1)">+1</button>
+        </div>
+      </div>
+
+      <div class="adjust-row">
+        <span><strong>무 (D)</strong> 보정값</span>
+        <div class="adjust-controls">
+          <button type="button" onclick="stepAdjustValue('adjD', -1)">-1</button>
+          <input id="adjD" type="number" value="0" />
+          <button type="button" onclick="stepAdjustValue('adjD', 1)">+1</button>
+        </div>
+      </div>
+
+      <div class="adjust-row">
+        <span><strong>패 (L)</strong> 보정값</span>
+        <div class="adjust-controls">
+          <button type="button" onclick="stepAdjustValue('adjL', -1)">-1</button>
+          <input id="adjL" type="number" value="0" />
+          <button type="button" onclick="stepAdjustValue('adjL', 1)">+1</button>
+        </div>
+      </div>
+
+      <p class="hint" style="margin-top:10px;">
+        • 경기 장부 집계에 이 보정값이 더해져 최종 승·무·패 및 누적 참여 경기 수가 계산됩니다.
+      </p>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" onclick="closeAdjustModal()">취소</button>
+        <button type="button" class="gold" onclick="confirmRecordAdjust()">보정 저장</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1056,8 +1187,8 @@
     };
 
     const ADMIN_PASSCODE = "6694";
-    const STORAGE_KEY = "fsf2_friendly_v30";
-    const MY_PLAYER_KEY = "fsf2_my_player_id_v30";
+    const STORAGE_KEY = "fsf2_friendly_v31";
+    const MY_PLAYER_KEY = "fsf2_my_player_id_v31";
     const DOC_PATH = ["fsf2_friendly_room", "main_state"];
 
     const CLUB_NAME_POOL_PRIMARY = [
@@ -1097,6 +1228,9 @@
     let hofFilterMode = "all";
     const expandedTitlePlayers = new Set();
 
+    let pendingSwapContext = null;
+    let pendingAdjustPlayerId = null;
+
     const adminPickedIds = new Set();
     const adminKnownIds = new Set();
 
@@ -1130,7 +1264,7 @@
 
     function loadLocalState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("fsf2_friendly_v30");
         if (saved) return normalizeState(JSON.parse(saved));
       } catch (e) {}
       return normalizeState({});
@@ -1151,7 +1285,12 @@
           entries: Number(p.entries) || 0,
           teamW: Number(p.teamW) || 0,
           teamD: Number(p.teamD) || 0,
-          teamL: Number(p.teamL) || 0
+          teamL: Number(p.teamL) || 0,
+          manualAdjust: {
+            w: Number(p.manualAdjust?.w) || 0,
+            d: Number(p.manualAdjust?.d) || 0,
+            l: Number(p.manualAdjust?.l) || 0
+          }
         })) : [],
         teams: Array.isArray(raw?.teams) ? raw.teams : [],
         reservePlayers: Array.isArray(raw?.reservePlayers) ? raw.reservePlayers : [],
@@ -1593,10 +1732,11 @@
 
       state.players.forEach(p => {
         const rec = tally[p.id] || tally[p.name] || { w: 0, d: 0, l: 0 };
-        p.teamW = rec.w;
-        p.teamD = rec.d;
-        p.teamL = rec.l;
-        p.entries = rec.w + rec.d + rec.l;
+        const adj = p.manualAdjust || { w: 0, d: 0, l: 0 };
+        p.teamW = Math.max(0, rec.w + (Number(adj.w) || 0));
+        p.teamD = Math.max(0, rec.d + (Number(adj.d) || 0));
+        p.teamL = Math.max(0, rec.l + (Number(adj.l) || 0));
+        p.entries = p.teamW + p.teamD + p.teamL;
       });
     }
 
@@ -1636,10 +1776,180 @@
       recomputeCumulativeStatsFromLedger();
     }
 
+    /* 팀 멤버 교체(대타 지정) 및 장부 동기화 */
+    window.openTeamMemberSwap = function (teamId, memberId) {
+      if (!isAdmin) return;
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team) return;
+      const member = (team.members || []).find(m => m.id === memberId);
+      if (!member) return;
+
+      const activeTeamMemberIds = new Set();
+      state.teams.forEach(t => {
+        (t.members || []).forEach(m => activeTeamMemberIds.add(m.id));
+      });
+
+      const reserveIds = new Set((state.reservePlayers || []).map(p => p.id));
+      const candidates = state.players
+        .filter(p => p.id !== member.id)
+        .sort((a, b) => {
+          const aRes = reserveIds.has(a.id) ? 0 : 1;
+          const bRes = reserveIds.has(b.id) ? 0 : 1;
+          if (aRes !== bRes) return aRes - bRes;
+          const aAct = activeTeamMemberIds.has(a.id) ? 1 : 0;
+          const bAct = activeTeamMemberIds.has(b.id) ? 1 : 0;
+          if (aAct !== bAct) return aAct - bAct;
+          return a.name.localeCompare(b.name, "ko");
+        });
+
+      if (candidates.length === 0) {
+        alert("교체할 수 있는 다른 등록 선수가 없습니다.");
+        return;
+      }
+
+      pendingSwapContext = { teamId, memberId };
+      document.getElementById("swapModalDesc").innerHTML =
+        `<strong>${team.name}</strong>의 <strong>${member.name}</strong> 선수를 다른 선수로 교체합니다. 현재 회차 경기 장부의 승·무·패 기록도 새 선수에게 반영됩니다.`;
+
+      const selectEl = document.getElementById("swapTargetSelect");
+      selectEl.innerHTML = candidates.map(p => {
+        const tag = reserveIds.has(p.id)
+          ? "[대기/여분]"
+          : (activeTeamMemberIds.has(p.id) ? "[타 팀 소속]" : "[미배정]");
+        const posLabel = formatShortPosList(p.positions);
+        return `<option value="${p.id}">${tag} ${p.name} (${posLabel})</option>`;
+      }).join("");
+
+      document.getElementById("swapModal").classList.add("open");
+    };
+
+    window.closeSwapModal = function () {
+      pendingSwapContext = null;
+      document.getElementById("swapModal").classList.remove("open");
+    };
+
+    window.confirmTeamMemberSwap = function () {
+      if (!isAdmin || !pendingSwapContext) return;
+      const { teamId, memberId } = pendingSwapContext;
+      const newPlayerId = document.getElementById("swapTargetSelect").value;
+      const newPlayer = state.players.find(p => p.id === newPlayerId);
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team || !newPlayer) return;
+
+      const idx = (team.members || []).findIndex(m => m.id === memberId);
+      if (idx === -1) return;
+      const oldMember = team.members[idx];
+
+      // 새 선수가 다른 활성 팀에 이미 있다면 자리 맞교환, 아니면 대기 명단 정리
+      let swappedInOtherTeam = false;
+      state.teams.forEach(otherTeam => {
+        if (otherTeam.id === team.id) return;
+        const otherIdx = (otherTeam.members || []).findIndex(m => m.id === newPlayer.id);
+        if (otherIdx !== -1) {
+          otherTeam.members[otherIdx] = {
+            ...oldMember,
+            positions: [...(oldMember.originalPositions || oldMember.positions || [])],
+            originalPositions: [...(oldMember.originalPositions || oldMember.positions || [])],
+            isReversePos: false
+          };
+          swappedInOtherTeam = true;
+        }
+      });
+
+      state.reservePlayers = (state.reservePlayers || []).filter(p => p.id !== newPlayer.id);
+      if (!swappedInOtherTeam) {
+        const oldPlayerObj = state.players.find(p => p.id === oldMember.id);
+        if (oldPlayerObj && !(state.reservePlayers || []).some(p => p.id === oldPlayerObj.id)) {
+          state.reservePlayers.push(oldPlayerObj);
+        }
+      }
+
+      team.members[idx] = {
+        ...newPlayer,
+        originalPositions: [...(newPlayer.positions || [])],
+        positions: [...(newPlayer.positions || [])],
+        isReversePos: false
+      };
+
+      // 현재 회차 장부(matchResultLedger)에서도 oldMember -> newPlayer 치환
+      Object.values(state.matchResultLedger || {}).forEach(entry => {
+        if (!entry) return;
+        const replaceList = (list) => {
+          if (!Array.isArray(list)) return list;
+          const mapped = list.map(m => {
+            if (m.id === oldMember.id || m.name === oldMember.name) {
+              return { id: newPlayer.id, name: newPlayer.name };
+            }
+            return m;
+          });
+          const seen = new Set();
+          return mapped.filter(m => {
+            const k = m.id || m.name;
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
+        };
+        entry.homeMembers = replaceList(entry.homeMembers);
+        entry.awayMembers = replaceList(entry.awayMembers);
+      });
+
+      recomputeCumulativeStatsFromLedger();
+      closeSwapModal();
+      saveState();
+    };
+
+    /* 선수 기록실 누적 승·무·패 수동 보정 */
+    window.openRecordAdjustModal = function (playerId) {
+      if (!isAdmin) return;
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+
+      pendingAdjustPlayerId = playerId;
+      const adj = p.manualAdjust || { w: 0, d: 0, l: 0 };
+      document.getElementById("adjustModalDesc").innerHTML =
+        `<strong>${p.name}</strong> 선수의 누적 승·무·패를 보정합니다.<br/>현재 표시 전적: <strong>${p.teamW || 0}승 ${p.teamD || 0}무 ${p.teamL || 0}패</strong> (총 ${p.entries || 0}경기)`;
+      document.getElementById("adjW").value = Number(adj.w) || 0;
+      document.getElementById("adjD").value = Number(adj.d) || 0;
+      document.getElementById("adjL").value = Number(adj.l) || 0;
+      document.getElementById("adjustModal").classList.add("open");
+    };
+
+    window.closeAdjustModal = function () {
+      pendingAdjustPlayerId = null;
+      document.getElementById("adjustModal").classList.remove("open");
+    };
+
+    window.stepAdjustValue = function (inputId, delta) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const cur = parseInt(el.value, 10) || 0;
+      el.value = String(cur + delta);
+    };
+
+    window.confirmRecordAdjust = function () {
+      if (!isAdmin || !pendingAdjustPlayerId) return;
+      const p = state.players.find(x => x.id === pendingAdjustPlayerId);
+      if (!p) return;
+
+      p.manualAdjust = {
+        w: parseInt(document.getElementById("adjW").value, 10) || 0,
+        d: parseInt(document.getElementById("adjD").value, 10) || 0,
+        l: parseInt(document.getElementById("adjL").value, 10) || 0
+      };
+
+      recomputeCumulativeStatsFromLedger();
+      closeAdjustModal();
+      saveState();
+    };
+
     window.resetCumulativeStats = function () {
       if (!isAdmin) return;
-      if (!confirm("모든 선수의 누적 참여 경기 수와 소속팀 승·무·패 전적을 0으로 초기화할까요? (공식 별 및 명예의 전당은 유지됩니다)")) return;
+      if (!confirm("모든 선수의 누적 참여 경기 수와 소속팀 승·무·패 전적(수동 보정 포함)을 0으로 초기화할까요? (공식 별 및 명예의 전당은 유지됩니다)")) return;
       state.matchResultLedger = {};
+      state.players.forEach(p => {
+        p.manualAdjust = { w: 0, d: 0, l: 0 };
+      });
       recomputeCumulativeStatsFromLedger();
       saveState();
     };
@@ -1666,7 +1976,8 @@
           entries: 0,
           teamW: 0,
           teamD: 0,
-          teamL: 0
+          teamL: 0,
+          manualAdjust: { w: 0, d: 0, l: 0 }
         });
       }
       saveState();
@@ -1899,6 +2210,8 @@
     window.toggleAdminMode = function () {
       if (isAdmin) {
         isAdmin = false;
+        closeSwapModal();
+        closeAdjustModal();
         clearForm();
         updateAdminUI();
         renderAll();
@@ -2022,7 +2335,7 @@
       return grpName ? `${grpName} · ${team.name}` : team.name;
     }
 
-    // 팀 카드 상단 요약: 공·미·수 비율만 표시 ('역N' 제거)
+    // 팀 카드 상단 요약: 공·미·수 비율만 표시
     function getTeamRoleSummary(members) {
       if (!Array.isArray(members) || members.length === 0) return "";
       let fw = 0, mf = 0, df = 0, all = 0;
@@ -2092,7 +2405,8 @@
         entries: 0,
         teamW: 0,
         teamD: 0,
-        teamL: 0
+        teamL: 0,
+        manualAdjust: { w: 0, d: 0, l: 0 }
       };
       state.players.push(newPlayer);
       if (!isAdmin || !myPlayerId) {
@@ -2206,7 +2520,7 @@
       const allPos = ["FW", "MF", "DF"];
       const candidatesMap = fivePlayers.map(p => ({
         player: p,
-        candidates: getInverseCandidates(p.positions)
+        candidates: getInverseCandidates(p.originalPositions || p.positions)
       }));
 
       const chosen = candidatesMap.map(item => item.candidates[0] || allPos[Math.floor(Math.random() * 3)]);
@@ -2226,7 +2540,9 @@
 
       return fivePlayers.map((p, idx) => {
         const assignedPos = chosen[idx];
-        const orig = Array.isArray(p.positions) ? [...p.positions] : [];
+        const orig = Array.isArray(p.originalPositions) && p.originalPositions.length > 0
+          ? [...p.originalPositions]
+          : [...(p.positions || [])];
         const isDifferent = orig.length === 3 || !orig.includes(assignedPos);
         return {
           ...p,
@@ -2234,6 +2550,44 @@
           positions: [assignedPos],
           isReversePos: isDifferent
         };
+      });
+    }
+
+    function applyAssignmentToExistingTeams(existingTeams, mode) {
+      const roleOrder = { FW: 1, MF: 2, DF: 3, ALL: 4 };
+      return existingTeams.map(t => {
+        const baseMembers = (t.members || []).map(m => {
+          const orig = Array.isArray(m.originalPositions) && m.originalPositions.length > 0
+            ? [...m.originalPositions]
+            : [...(m.positions || [])];
+          return {
+            ...m,
+            originalPositions: orig,
+            positions: [...orig],
+            isReversePos: false
+          };
+        });
+
+        if (mode === "reverse_pos") {
+          const assigned = assignReversePositionsFor5Team(baseMembers);
+          assigned.sort((a, b) => (roleOrder[a.positions[0]] || 5) - (roleOrder[b.positions[0]] || 5));
+          return { ...t, members: assigned };
+        }
+
+        if (mode === "full_random") {
+          return {
+            ...t,
+            members: shuffle(baseMembers)
+          };
+        }
+
+        // balanced
+        baseMembers.sort((a, b) => {
+          const ra = a.positions.length === 3 ? 4 : (roleOrder[a.positions[0]] || 5);
+          const rb = b.positions.length === 3 ? 4 : (roleOrder[b.positions[0]] || 5);
+          return ra - rb;
+        });
+        return { ...t, members: baseMembers };
       });
     }
 
@@ -2260,7 +2614,19 @@
       const reserve = shuffledAll.slice(teamCount * 5);
       const roleOrder = { FW: 1, MF: 2, DF: 3, ALL: 4 };
 
-      if (mode === "reverse_pos") {
+      if (mode === "full_random") {
+        let idx = 0;
+        for (let t = 0; t < teamCount; t++) {
+          const five = activePool.slice(idx, idx + 5);
+          idx += 5;
+          teams[t].members = shuffle(five).map(p => ({
+            ...p,
+            originalPositions: [...(p.positions || [])],
+            positions: [...(p.positions || [])],
+            isReversePos: false
+          }));
+        }
+      } else if (mode === "reverse_pos") {
         let idx = 0;
         for (let t = 0; t < teamCount; t++) {
           const five = activePool.slice(idx, idx + 5);
@@ -2462,6 +2828,7 @@
         return;
       }
 
+      const assignMode = document.getElementById("assignMode").value;
       let teams = state.teams;
       let reserve = state.reservePlayers;
 
@@ -2476,6 +2843,15 @@
           return;
         }
         if (!confirm("현재 배정된 5인 팀 구성은 그대로 유지하고, 선택한 방식의 경기 일정만 새로 만들까요?")) return;
+
+        const rerollPos = confirm(
+          "포지션도 현재 선택된 '팀 배정 기준'으로 새로 배정할까요?\n\n" +
+          "[확인] 포지션 다시 배정\n" +
+          "[취소] 현재 팀원 포지션 그대로 유지"
+        );
+        if (rerollPos) {
+          teams = applyAssignmentToExistingTeams(teams, assignMode);
+        }
       }
 
       const eventTier = document.getElementById("adminEventTier").value;
@@ -3326,7 +3702,10 @@
                     <span class="team-member-name">${m.name}${isMine ? " (나)" : ""}</span>
                     ${renderStarsBadge(m.id)}
                   </span>
-                  <span class="team-member-pos">${renderTeamMemberPosHTML(m)}</span>
+                  <span class="team-member-pos">
+                    ${renderTeamMemberPosHTML(m)}
+                    ${isAdmin ? `<button type="button" class="member-swap-btn" onclick="openTeamMemberSwap('${t.id}','${m.id}')">교체</button>` : ""}
+                  </span>
                 </div>
               `;
             }).join("")}
@@ -3793,7 +4172,12 @@
               ${titlesArr.length > 0 ? `<strong>${titlesArr.length}회 우승</strong> · ` : ""}${titlesText}
               ${showDetailBtn ? `<button type="button" class="title-detail-btn" onclick="toggleTitleDetail(event,'${p.id}')">${isTitleExpanded ? "간략히" : "상세보기"}</button>` : ""}
             </td>
-            ${isAdmin ? `<td><button style="padding:4px 8px; font-size:0.75rem;" class="danger" onclick="deletePlayerRecord('${p.id}')">삭제</button></td>` : ""}
+            ${isAdmin ? `
+              <td style="white-space:nowrap;">
+                <button type="button" style="padding:4px 8px; font-size:0.75rem; margin-right:4px;" onclick="openRecordAdjustModal('${p.id}')">보정</button>
+                <button type="button" style="padding:4px 8px; font-size:0.75rem;" class="danger" onclick="deletePlayerRecord('${p.id}')">삭제</button>
+              </td>
+            ` : ""}
           </tr>
         `;
       }).join("");
